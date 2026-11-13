@@ -1,0 +1,46 @@
+import { ArrowRight, Clock, MessageCircle } from 'lucide-react';
+import { consultationWhatsappUrl } from '@/lib/siteConfig';
+
+export default function FinalCta() {
+  return (
+    <section className="bg-stone-50 px-6 py-24 md:py-32 lg:px-8">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-forest-900 px-8 py-16 text-center text-white shadow-2xl md:px-16 md:py-24">
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-wood-500/20 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-forest-500/30 blur-3xl"
+          aria-hidden="true"
+        />
+
+        <div className="relative">
+          <span className="inline-flex items-center gap-2 rounded-full bg-wood-600 px-4 py-1.5 text-sm font-bold text-white">
+            <Clock className="h-4 w-4" aria-hidden="true" />
+            Promo bulan ini berakhir segera
+          </span>
+
+          <h2 className="mx-auto mt-8 max-w-3xl text-3xl font-bold leading-[1.2] md:text-5xl">
+            Gratis survey dan desain 3D untuk 10 klien pertama bulan ini
+          </h2>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-[1.5] text-forest-100/90 md:text-lg">
+            Rumah impian Anda tidak perlu menunggu. Konsultasikan kebutuhan ruang dan budget Anda sekarang, lalu kami
+            tunjukkan solusinya langsung di lokasi.
+          </p>
+
+          <a
+            href={consultationWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-10 inline-flex items-center justify-center gap-3 rounded-full bg-wood-600 px-8 py-5 text-lg font-bold text-white shadow-xl transition-all hover:-translate-y-1 hover:bg-wood-700 hover:shadow-2xl"
+          >
+            <MessageCircle className="h-6 w-6" aria-hidden="true" />
+            Chat via WhatsApp Sekarang
+            <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+          </a>
+          <p className="mt-6 text-sm text-forest-100/80">Respons cepat pada jam kerja, Senin sampai Sabtu.</p>
+        </div>
+      </div>
+    </section>
+  );
+}

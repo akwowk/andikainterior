@@ -1,0 +1,644 @@
+import express from 'express';
+import cors from 'cors';
+import multer from 'multer';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+
+// Load .env from project root with absolute path before anything else
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+
+import { pool, testConnection } from './db.js';
+import { uploadToGoogleDrive, getGoogleDriveImage } from './googleDrive.js';
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors());
+app.use(express.json());
+
+function normalizeDriveUrl(url) {
+  if (!url || typeof url !== 'string') return url;
+  const matchLh3 = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+  if (matchLh3) return `/api/drive-image/${matchLh3[1]}`;
+  const matchDrive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+  if (matchDrive) return `/api/drive-image/${matchDrive[1]}`;
+  return url;
+}
+
+// Serve local uploads folder
+const uploadsDir = path.resolve('uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
+
+// Google Drive Image Stream Proxy Endpoint
+app.get('/api/drive-image/:fileId', async (req, res) => {
+  try {
+    const { fileId } = req.params;
+    const result = await getGoogleDriveImage(fileId);
+    if (!result) {
+      return res.status(404).send('Gambar tidak ditemukan di Google Drive.');
+    }
+
+    res.setHeader('Content-Type', result.contentType || 'image/jpeg');
+    res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+    res.send(result.buffer);
+  } catch (err) {
+    console.error('Drive image proxy error:', err);
+    res.status(500).send('Gagal memuat gambar');
+  }
+});
+
+// Multer memory storage
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+});
+
+// Health check
+app.get('/api/health', async (req, res) => {
+  res.json({ status: 'ok', server: 'Andika Interior MariaDB Backend' });
+});
+
+// --- AUTH & CUSTOMERS ---
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email dan password wajib diisi.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const [rows] = await pool.query(
+      'SELECT id, email, full_name, role, phone, address, created_at FROM users WHERE LOWER(email) = ? AND password = ?',
+      [cleanEmail, password]
+    );
+
+    if (rows.length === 0) {
+      return res.status(401).json({ error: 'Email atau password salah.' });
+    }
+
+    const user = rows[0];
+    res.json(user);
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).json({ error: 'Terjadi kesalahan pada database.' });
+  }
+});
+
+app.get('/api/auth/customers', async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT id, email, full_name, role, phone, address, created_at FROM users WHERE role = "customer" ORDER BY created_at DESC'
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error('Get customers error:', err);
+    res.status(500).json({ error: 'Gagal mengambil data customer.' });
+  }
+});
+
+app.post('/api/auth/customers', async (req, res) => {
+  try {
+    const { full_name, email, password, phone, address } = req.body;
+    if (!full_name || !email || !password) {
+      return res.status(400).json({ error: 'Nama, email, dan password wajib diisi.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    // Check if email already exists
+    const [existing] = await pool.query('SELECT id FROM users WHERE LOWER(email) = ?', [cleanEmail]);
+    if (existing.length > 0) {
+      return res.status(400).json({ error: 'Email tersebut sudah terdaftar.' });
+    }
+
+    const [result] = await pool.query(
+      'INSERT INTO users (full_name, email, password, role, phone, address) VALUES (?, ?, ?, "customer", ?, ?)',
+      [full_name.trim(), cleanEmail, password, phone?.trim() || null, address?.trim() || null]
+    );
+
+    const newCustomerId = result.insertId;
+    const [created] = await pool.query(
+      'SELECT id, email, full_name, role, phone, address, created_at FROM users WHERE id = ?',
+      [newCustomerId]
+    );
+
+    res.status(201).json(created[0]);
+  } catch (err) {
+    console.error('Create customer error:', err);
+    res.status(500).json({ error: 'Gagal membuat akun customer.' });
+  }
+});
+
+// --- PROJECTS ---
+app.get('/api/projects', async (req, res) => {
+  try {
+    const [rows] = await pool.query(`
+      SELECT p.*,
+             u.id as cust_id, u.full_name as customer_name, u.email as customer_email,
+             u.phone as customer_phone, u.address as customer_address
+      FROM projects p
+      LEFT JOIN users u ON p.customer_id = u.id
+      ORDER BY p.created_at DESC
+    `);
+
+    const formatted = rows.map((p) => ({
+      id: String(p.id),
+      customer_id: String(p.customer_id),
+      title: p.title,
+      category: p.category,
+      status: p.status,
+      progress_percentage: Number(p.progress_percentage),
+      description: p.description,
+      budget: p.budget ? Number(p.budget) : null,
+      start_date: p.start_date,
+      target_date: p.target_date,
+      created_at: p.created_at,
+      updated_at: p.updated_at,
+      customer: p.cust_id
+        ? {
+            id: String(p.cust_id),
+            full_name: p.customer_name,
+            email: p.customer_email,
+            phone: p.customer_phone,
+            address: p.customer_address,
+          }
+        : undefined,
+    }));
+
+    res.json(formatted);
+  } catch (err) {
+    console.error('Get projects error:', err);
+    res.status(500).json({ error: 'Gagal mengambil data proyek.' });
+  }
+});
+
+// Get all projects for a specific customer (query by ID or Email)
+app.get('/api/projects/customer/:identifier', async (req, res) => {
+  try {
+    const { identifier } = req.params;
+    const isNum = !isNaN(Number(identifier));
+
+    const [rows] = await pool.query(
+      `
+      SELECT p.*,
+             u.id as cust_id, u.full_name as customer_name, u.email as customer_email,
+             u.phone as customer_phone, u.address as customer_address
+      FROM projects p
+      JOIN users u ON p.customer_id = u.id
+      WHERE (p.customer_id = ? OR LOWER(u.email) = ?)
+      ORDER BY p.created_at DESC
+    `,
+      [isNum ? Number(identifier) : -1, identifier.toLowerCase()]
+    );
+
+    const formatted = rows.map((p) => ({
+      id: String(p.id),
+      customer_id: String(p.customer_id),
+      title: p.title,
+      category: p.category,
+      status: p.status,
+      progress_percentage: Number(p.progress_percentage),
+      description: p.description,
+      budget: p.budget ? Number(p.budget) : null,
+      start_date: p.start_date,
+      target_date: p.target_date,
+      created_at: p.created_at,
+      updated_at: p.updated_at,
+      customer: {
+        id: String(p.cust_id),
+        full_name: p.customer_name,
+        email: p.customer_email,
+        phone: p.customer_phone,
+        address: p.customer_address,
+      },
+    }));
+
+    res.json(formatted);
+  } catch (err) {
+    console.error('Get customer projects error:', err);
+    res.status(500).json({ error: 'Gagal mengambil data proyek customer.' });
+  }
+});
+
+app.post('/api/projects', async (req, res) => {
+  try {
+    const {
+      customer_id,
+      title,
+      category,
+      status = 'Perencanaan',
+      progress_percentage = 0,
+      description,
+      budget,
+      start_date,
+      target_date,
+    } = req.body;
+
+    if (!customer_id || !title) {
+      return res.status(400).json({ error: 'Customer dan nama proyek wajib diisi.' });
+    }
+
+    const [result] = await pool.query(
+      `INSERT INTO projects
+       (customer_id, title, category, status, progress_percentage, description, budget, start_date, target_date)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        Number(customer_id),
+        title.trim(),
+        category,
+        status,
+        Number(progress_percentage) || 0,
+        description?.trim() || null,
+        budget ? Number(budget) : null,
+        start_date || null,
+        target_date || null,
+      ]
+    );
+
+    const newId = result.insertId;
+    const [rows] = await pool.query(
+      `SELECT p.*,
+              u.id as cust_id, u.full_name as customer_name, u.email as customer_email,
+              u.phone as customer_phone, u.address as customer_address
+       FROM projects p
+       LEFT JOIN users u ON p.customer_id = u.id
+       WHERE p.id = ?`,
+      [newId]
+    );
+
+    const p = rows[0];
+    res.status(201).json({
+      id: String(p.id),
+      customer_id: String(p.customer_id),
+      title: p.title,
+      category: p.category,
+      status: p.status,
+      progress_percentage: Number(p.progress_percentage),
+      description: p.description,
+      budget: p.budget ? Number(p.budget) : null,
+      start_date: p.start_date,
+      target_date: p.target_date,
+      created_at: p.created_at,
+      updated_at: p.updated_at,
+      customer: p.cust_id
+        ? {
+            id: String(p.cust_id),
+            full_name: p.customer_name,
+            email: p.customer_email,
+            phone: p.customer_phone,
+            address: p.customer_address,
+          }
+        : undefined,
+    });
+  } catch (err) {
+    console.error('Create project error:', err);
+    res.status(500).json({ error: 'Gagal membuat proyek baru.' });
+  }
+});
+
+app.put('/api/projects/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, category, status, progress_percentage, description, budget, start_date, target_date } =
+      req.body;
+
+    await pool.query(
+      `UPDATE projects
+       SET title = COALESCE(?, title),
+           category = COALESCE(?, category),
+           status = COALESCE(?, status),
+           progress_percentage = COALESCE(?, progress_percentage),
+           description = COALESCE(?, description),
+           budget = COALESCE(?, budget),
+           start_date = COALESCE(?, start_date),
+           target_date = COALESCE(?, target_date)
+       WHERE id = ?`,
+      [
+        title?.trim() || null,
+        category || null,
+        status || null,
+        progress_percentage !== undefined ? Number(progress_percentage) : null,
+        description !== undefined ? description?.trim() : null,
+        budget !== undefined ? (budget ? Number(budget) : null) : null,
+        start_date !== undefined ? start_date : null,
+        target_date !== undefined ? target_date : null,
+        Number(id),
+      ]
+    );
+
+    const [rows] = await pool.query(
+      `SELECT p.*,
+              u.id as cust_id, u.full_name as customer_name, u.email as customer_email,
+              u.phone as customer_phone, u.address as customer_address
+       FROM projects p
+       LEFT JOIN users u ON p.customer_id = u.id
+       WHERE p.id = ?`,
+      [Number(id)]
+    );
+
+    if (rows.length === 0) return res.status(404).json({ error: 'Proyek tidak ditemukan.' });
+
+    const p = rows[0];
+    res.json({
+      id: String(p.id),
+      customer_id: String(p.customer_id),
+      title: p.title,
+      category: p.category,
+      status: p.status,
+      progress_percentage: Number(p.progress_percentage),
+      description: p.description,
+      budget: p.budget ? Number(p.budget) : null,
+      start_date: p.start_date,
+      target_date: p.target_date,
+      created_at: p.created_at,
+      updated_at: p.updated_at,
+      customer: p.cust_id
+        ? {
+            id: String(p.cust_id),
+            full_name: p.customer_name,
+            email: p.customer_email,
+            phone: p.customer_phone,
+            address: p.customer_address,
+          }
+        : undefined,
+    });
+  } catch (err) {
+    console.error('Update project error:', err);
+    res.status(500).json({ error: 'Gagal memperbarui proyek.' });
+  }
+});
+
+app.delete('/api/projects/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await pool.query('DELETE FROM projects WHERE id = ?', [Number(id)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete project error:', err);
+    res.status(500).json({ error: 'Gagal menghapus proyek.' });
+  }
+});
+
+// --- PROJECT UPDATES (DAILY PROGRESS) ---
+app.get('/api/projects/:projectId/updates', async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const [rows] = await pool.query(
+      'SELECT * FROM project_updates WHERE project_id = ? ORDER BY update_date DESC, created_at DESC',
+      [Number(projectId)]
+    );
+
+    const formatted = rows.map((u) => {
+      let images = [];
+      try {
+        images = u.images ? JSON.parse(u.images) : [];
+      } catch {
+        images = [];
+      }
+      return {
+        id: String(u.id),
+        project_id: String(u.project_id),
+        update_date: u.update_date,
+        stage_title: u.stage_title,
+        progress_percentage: Number(u.progress_percentage),
+        description: u.description,
+        images: images.map(normalizeDriveUrl),
+        notes: u.notes,
+        created_at: u.created_at,
+      };
+    });
+
+    res.json(formatted);
+  } catch (err) {
+    console.error('Get updates error:', err);
+    res.status(500).json({ error: 'Gagal mengambil progress harian.' });
+  }
+});
+
+app.post('/api/projects/:projectId/updates', async (req, res) => {
+  try {
+    const { projectId } = req.params;
+    const { update_date, stage_title, progress_percentage, description, images = [], notes } = req.body;
+
+    if (!stage_title || !description) {
+      return res.status(400).json({ error: 'Tahapan dan deskripsi wajib diisi.' });
+    }
+
+    const imagesJson = JSON.stringify(images);
+    const [result] = await pool.query(
+      `INSERT INTO project_updates
+       (project_id, update_date, stage_title, progress_percentage, description, images, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        Number(projectId),
+        update_date || new Date().toISOString().split('T')[0],
+        stage_title.trim(),
+        Number(progress_percentage) || 0,
+        description.trim(),
+        imagesJson,
+        notes?.trim() || null,
+      ]
+    );
+
+    const newUpdateId = result.insertId;
+
+    // Update parent project progress_percentage & status if completed
+    const pct = Number(progress_percentage) || 0;
+    const statusUpdate = pct === 100 ? ', status = "Selesai"' : '';
+    await pool.query(
+      `UPDATE projects SET progress_percentage = ? ${statusUpdate} WHERE id = ?`,
+      [pct, Number(projectId)]
+    );
+
+    const [rows] = await pool.query('SELECT * FROM project_updates WHERE id = ?', [newUpdateId]);
+    const u = rows[0];
+
+    res.status(201).json({
+      id: String(u.id),
+      project_id: String(u.project_id),
+      update_date: u.update_date,
+      stage_title: u.stage_title,
+      progress_percentage: Number(u.progress_percentage),
+      description: u.description,
+      images,
+      notes: u.notes,
+      created_at: u.created_at,
+    });
+  } catch (err) {
+    console.error('Create update error:', err);
+    res.status(500).json({ error: 'Gagal menyimpan update progress.' });
+  }
+});
+
+app.delete('/api/projects/:projectId/updates/:updateId', async (req, res) => {
+  try {
+    const { projectId, updateId } = req.params;
+    await pool.query('DELETE FROM project_updates WHERE id = ? AND project_id = ?', [
+      Number(updateId),
+      Number(projectId),
+    ]);
+
+    // Recalculate latest progress for project
+    const [latest] = await pool.query(
+      'SELECT progress_percentage FROM project_updates WHERE project_id = ? ORDER BY update_date DESC, created_at DESC LIMIT 1',
+      [Number(projectId)]
+    );
+
+    if (latest.length > 0) {
+      await pool.query('UPDATE projects SET progress_percentage = ? WHERE id = ?', [
+        latest[0].progress_percentage,
+        Number(projectId),
+      ]);
+    }
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete update error:', err);
+    res.status(500).json({ error: 'Gagal menghapus progress.' });
+  }
+});
+
+// --- CATALOG ---
+app.get('/api/catalog', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM furniture_catalog ORDER BY created_at DESC');
+    const formatted = rows.map((item) => ({
+      id: String(item.id),
+      title: item.title,
+      category: item.category,
+      description: item.description,
+      imageUrl: normalizeDriveUrl(item.image_url),
+      createdAt: item.created_at,
+    }));
+    res.json(formatted);
+  } catch (err) {
+    console.error('Get catalog error:', err);
+    res.status(500).json({ error: 'Gagal memuat katalog.' });
+  }
+});
+
+app.post('/api/catalog', async (req, res) => {
+  try {
+    const { title, category, description, imageUrl } = req.body;
+    if (!title || !imageUrl) {
+      return res.status(400).json({ error: 'Judul dan URL gambar wajib diisi.' });
+    }
+
+    const [result] = await pool.query(
+      'INSERT INTO furniture_catalog (title, category, description, image_url) VALUES (?, ?, ?, ?)',
+      [title.trim(), category, description?.trim() || null, imageUrl]
+    );
+
+    const [rows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [result.insertId]);
+    const item = rows[0];
+    res.status(201).json({
+      id: String(item.id),
+      title: item.title,
+      category: item.category,
+      description: item.description,
+      imageUrl: normalizeDriveUrl(item.image_url),
+      createdAt: item.created_at,
+    });
+  } catch (err) {
+    console.error('Create catalog error:', err);
+    res.status(500).json({ error: 'Gagal menambahkan item katalog.' });
+  }
+});
+
+app.put('/api/catalog/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, category, description, imageUrl } = req.body;
+
+    await pool.query(
+      `UPDATE furniture_catalog
+       SET title = COALESCE(?, title),
+           category = COALESCE(?, category),
+           description = COALESCE(?, description),
+           image_url = COALESCE(?, image_url)
+       WHERE id = ?`,
+      [title?.trim() || null, category || null, description?.trim() || null, imageUrl || null, Number(id)]
+    );
+
+    const [rows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [Number(id)]);
+    if (rows.length === 0) return res.status(404).json({ error: 'Item katalog tidak ditemukan.' });
+
+    const item = rows[0];
+    res.json({
+      id: String(item.id),
+      title: item.title,
+      category: item.category,
+      description: item.description,
+      imageUrl: normalizeDriveUrl(item.image_url),
+      createdAt: item.created_at,
+    });
+  } catch (err) {
+    console.error('Update catalog error:', err);
+    res.status(500).json({ error: 'Gagal memperbarui item katalog.' });
+  }
+});
+
+app.delete('/api/catalog/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await pool.query('DELETE FROM furniture_catalog WHERE id = ?', [Number(id)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete catalog error:', err);
+    res.status(500).json({ error: 'Gagal menghapus item katalog.' });
+  }
+});
+
+// --- GOOGLE DRIVE / FILE UPLOADS ---
+app.post('/api/upload', upload.array('files', 10), async (req, res) => {
+  try {
+    const files = req.files || [];
+    if (files.length === 0 && req.file) {
+      files.push(req.file);
+    }
+
+    if (files.length === 0) {
+      return res.status(400).json({ error: 'Tidak ada file yang diunggah.' });
+    }
+
+    const uploadedUrls = [];
+    for (const file of files) {
+      const url = await uploadToGoogleDrive(file);
+      uploadedUrls.push(url);
+    }
+
+    res.json({
+      url: uploadedUrls[0],
+      urls: uploadedUrls,
+    });
+  } catch (err) {
+    console.error('Upload error:', err);
+    res.status(500).json({ error: 'Gagal mengunggah gambar: ' + err.message });
+  }
+});
+
+// Single file upload endpoint for convenience
+app.post('/api/upload/single', upload.single('file'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Tidak ada file yang diunggah.' });
+    }
+    const url = await uploadToGoogleDrive(req.file);
+    res.json({ url });
+  } catch (err) {
+    console.error('Single upload error:', err);
+    res.status(500).json({ error: 'Gagal mengunggah gambar: ' + err.message });
+  }
+});
+
+app.listen(PORT, async () => {
+  console.log(`[Backend Server] Running on http://localhost:${PORT}`);
+  await testConnection();
+});
+
