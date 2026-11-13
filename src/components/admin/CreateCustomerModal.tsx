@@ -242,7 +242,7 @@ Terima kasih!`;
                   rows={2}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Contoh: Jl. Dago Asri No. 15, Bandung"
+                  placeholder="Contoh: Jl, H. Mansyur, Tegal"
                   className={`${inputClass} resize-none`}
                 />
               </label>

@@ -6,21 +6,21 @@ const testimonials = [
     quote:
       'Kitchen set dikirim dan dipasang tepat di tanggal yang dijanjikan. Plywood-nya solid, HPL-nya mulus, dan tidak ada satu pun laci yang bermasalah.',
     name: 'Rina Wijaya',
-    role: 'Pemilik rumah, Bandung',
+    role: 'Pemilik rumah, Tegal',
     initials: 'RW',
   },
   {
     quote:
-      'Rumah kami kecil, tapi lemari dari Arkaya terasa pas di setiap sudut. Surveynya detail, gambar 3D-nya membantu kami membayangkan hasil akhirnya.',
+      'Rumah kami kecil, tapi lemari dari Arkaya terasa pas di setiap sudut. Surveynya detail, gambar desain membantu kami membayangkan hasil akhirnya.',
     name: 'Dimas Pratama',
-    role: 'Pasangan muda, Cimahi',
+    role: 'Pasangan muda, Pekalongan',
     initials: 'DP',
   },
   {
     quote:
       'Saya khawatir soal harga di akhir. Ternyata rincian biayanya jelas sejak awal dan tidak ada tambahan. Kualitas bahannya juga jauh di atas ekspektasi.',
     name: 'Sari Anggraini',
-    role: 'Pengusaha, Dago',
+    role: 'Pengusaha, Brebes',
     initials: 'SA',
   },
 ];

@@ -16,7 +16,7 @@ const faqs = [
   {
     question: 'Apakah melayani pengiriman dan pemasangan di luar kota?',
     answer:
-      'Kami melayani Kota Bandung dan sekitarnya dengan gratis ongkir. Untuk area di luar jangkauan, silakan hubungi kami lewat WhatsApp agar biaya dan jadwalnya bisa dihitung bersama.',
+      'Kami melayani Tegal dan sekitarnya dengan gratis ongkir. Untuk area di luar jangkauan, silakan hubungi kami lewat WhatsApp agar biaya dan jadwalnya bisa dihitung bersama.',
   },
   {
     question: 'Bagaimana dengan garansi?',

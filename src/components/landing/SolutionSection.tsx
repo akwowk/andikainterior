@@ -12,7 +12,7 @@ const solutions = [
     icon: Ruler,
     title: 'Desain Presisi Sesuai Ruang',
     description:
-      'Kami survey langsung ke lokasi dan membuat gambar kerja 3D. Setiap sentimeter dihitung agar ruang terpakai maksimal.',
+      'Kami survey langsung ke lokasi dan membuat gambar kerja. Setiap sentimeter dihitung agar ruang terpakai maksimal.',
   },
   {
     icon: Receipt,
