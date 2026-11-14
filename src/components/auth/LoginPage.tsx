@@ -134,46 +134,6 @@ export default function LoginPage() {
               {submitting ? 'Memproses...' : 'Masuk ke Akun'}
             </button>
           </form>
-
-          {/* Quick Demo fill helpers */}
-          <div className="mt-6 rounded-2xl border border-dashed border-forest-200 bg-forest-50/70 p-4 space-y-3">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-800">
-                  <Sparkles className="h-3.5 w-3.5 text-wood-600" /> Akun Demo Admin
-                </span>
-                <button
-                  type="button"
-                  onClick={fillAdminCredentials}
-                  className="text-xs font-semibold text-wood-700 underline hover:text-wood-800"
-                >
-                  Gunakan Akun Ini
-                </button>
-              </div>
-              <p className="mt-1 text-xs text-forest-900">
-                Email: <code className="font-mono text-forest-700">{DEFAULT_ADMIN_EMAIL}</code> | Pass: <code className="font-mono text-forest-700">{DEFAULT_ADMIN_PASSWORD}</code>
-              </p>
-            </div>
-
-            <div className="border-t border-forest-200/50 pt-2.5">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-800">
-                  <Sparkles className="h-3.5 w-3.5 text-wood-600" /> Akun Demo Customer
-                </span>
-                <button
-                  type="button"
-                  onClick={fillCustomerCredentials}
-                  className="text-xs font-semibold text-wood-700 underline hover:text-wood-800"
-                >
-                  Gunakan Akun Ini
-                </button>
-              </div>
-              <p className="mt-1 text-xs text-forest-900">
-                Email: <code className="font-mono text-forest-700">rina@gmail.com</code> | Pass: <code className="font-mono text-forest-700">rina123</code>
-              </p>
-            </div>
-          </div>
-
           <div className="mt-6 border-t border-stone-100 pt-4 text-center">
             <p className="text-xs text-stone-500">
               Belum memiliki akun pelanggan? Akun dibuatkan langsung oleh tim Andika Interior saat Anda memesan furnitur.

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -k -n \"server,client\" -c \"cyan,magenta\" \"node server/index.js\" \"vite --host 0.0.0.0\"",
+    "start": "node app.js",
     "server": "node server/index.js",
     "client": "vite",
     "build": "vite build",

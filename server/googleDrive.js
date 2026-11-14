@@ -8,7 +8,7 @@ import dotenv from 'dotenv';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
-const driveCacheDir = path.resolve('uploads', 'drive-cache');
+const driveCacheDir = path.resolve(__dirname, '..', 'uploads', 'drive-cache');
 if (!fs.existsSync(driveCacheDir)) {
   fs.mkdirSync(driveCacheDir, { recursive: true });
 }
@@ -135,7 +135,7 @@ export async function uploadToGoogleDrive(file) {
   }
 
   // Fallback: Save file to local uploads directory and serve through Express
-  const uploadsDir = path.resolve('uploads');
+  const uploadsDir = path.resolve(__dirname, '..', 'uploads');
   if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
   }

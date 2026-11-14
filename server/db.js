@@ -1,6 +1,11 @@
 import mysql from 'mysql2/promise';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
-dotenv.config();
+
+// Ensure .env is always loaded from project root regardless of cwd
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 export const pool = mysql.createPool({
   host: process.env.DB_HOST || '127.0.0.1',

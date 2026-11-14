@@ -29,7 +29,7 @@ function normalizeDriveUrl(url) {
 }
 
 // Serve local uploads folder
-const uploadsDir = path.resolve('uploads');
+const uploadsDir = path.resolve(__dirname, '..', 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
@@ -1047,6 +1047,26 @@ app.post('/api/upload/single', upload.single('file'), async (req, res) => {
     res.status(500).json({ error: 'Gagal mengunggah gambar: ' + err.message });
   }
 });
+
+// --- SERVE STATIC FRONTEND IN PRODUCTION (CPANEL / HOSTING) ---
+const distDir = path.resolve(__dirname, '..', 'dist');
+if (fs.existsSync(distDir)) {
+  console.log('[Frontend] Production dist folder found. Serving static assets.');
+  app.use(express.static(distDir));
+
+  // SPA fallback for all client-side routes (compatible with Express 4 and Express 5)
+  app.use((req, res, next) => {
+    if (req.method !== 'GET') return next();
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    const indexPath = path.join(distDir, 'index.html');
+    if (fs.existsSync(indexPath)) {
+      return res.sendFile(indexPath);
+    }
+    next();
+  });
+}
 
 app.listen(PORT, async () => {
   console.log(`[Backend Server] Running on http://localhost:${PORT}`);
