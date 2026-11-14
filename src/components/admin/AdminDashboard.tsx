@@ -3,6 +3,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  DollarSign,
   Edit,
   FolderPlus,
   Layers,
@@ -24,6 +25,7 @@ import CreateCustomerModal from '@/components/admin/CreateCustomerModal';
 import CreateProjectModal from '@/components/admin/CreateProjectModal';
 import DailyProgressModal from '@/components/admin/DailyProgressModal';
 import EditProjectModal from '@/components/admin/EditProjectModal';
+import MaterialPriceManager from '@/components/admin/MaterialPriceManager';
 
 const currencyFormatter = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -39,7 +41,7 @@ const dateFormatter = new Intl.DateTimeFormat('id-ID', {
 
 export default function AdminDashboard() {
   const { user, isAdmin, logout } = useAuth();
-  const [activeTab, setActiveTab] = useState<'proyek' | 'customer'>('proyek');
+  const [activeTab, setActiveTab] = useState<'proyek' | 'customer' | 'harga'>('proyek');
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [customers, setCustomers] = useState<UserProfile[]>([]);
@@ -221,8 +223,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Tab Selection */}
-        <div className="mt-8 flex items-center justify-between border-b border-stone-200">
-          <div className="flex gap-2">
+        <div className="mt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-stone-200 gap-3">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setActiveTab('proyek')}
@@ -245,11 +247,22 @@ export default function AdminDashboard() {
             >
               <Users className="h-4 w-4" /> Kelola Akun Customer ({customers.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('harga')}
+              className={`flex items-center gap-2 border-b-2 px-5 py-3 text-sm font-bold transition ${
+                activeTab === 'harga'
+                  ? 'border-wood-600 text-wood-900'
+                  : 'border-transparent text-stone-500 hover:text-stone-800'
+              }`}
+            >
+              <DollarSign className="h-4 w-4 text-wood-600" /> Harga Material & Bahan
+            </button>
           </div>
 
           <a
             href="#/katalog"
-            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-wood-600 hover:text-wood-700"
+            className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-wood-600 hover:text-wood-700 pb-2 sm:pb-0"
           >
             Buka Katalog Furnitur →
           </a>
@@ -542,6 +555,13 @@ export default function AdminDashboard() {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* TAB 3: HARGA MATERIAL & BAHAN (ADMIN ONLY) */}
+        {activeTab === 'harga' && (
+          <div className="mt-6">
+            <MaterialPriceManager />
           </div>
         )}
       </div>

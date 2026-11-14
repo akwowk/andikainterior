@@ -834,6 +834,178 @@ app.delete('/api/categories/:id', async (req, res) => {
   }
 });
 
+// --- MATERIAL PRICES & STORES (ADMIN ONLY) ---
+
+app.get('/api/stores', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM stores ORDER BY name ASC');
+    res.json(rows);
+  } catch (err) {
+    console.error('Get stores error:', err);
+    res.status(500).json({ error: 'Gagal memuat daftar toko.' });
+  }
+});
+
+app.post('/api/stores', async (req, res) => {
+  try {
+    const { name, address, phone } = req.body;
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Nama toko wajib diisi.' });
+    }
+    const trimmed = name.trim();
+    const [existing] = await pool.query('SELECT id FROM stores WHERE LOWER(name) = LOWER(?)', [trimmed]);
+    if (existing.length > 0) {
+      return res.status(400).json({ error: 'Toko dengan nama tersebut sudah ada.' });
+    }
+
+    const [result] = await pool.query('INSERT INTO stores (name, address, phone) VALUES (?, ?, ?)', [
+      trimmed,
+      address?.trim() || null,
+      phone?.trim() || null,
+    ]);
+
+    const [rows] = await pool.query('SELECT * FROM stores WHERE id = ?', [result.insertId]);
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error('Create store error:', err);
+    res.status(500).json({ error: 'Gagal menambahkan toko.' });
+  }
+});
+
+app.delete('/api/stores/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await pool.query('DELETE FROM stores WHERE id = ?', [Number(id)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete store error:', err);
+    res.status(500).json({ error: 'Gagal menghapus toko.' });
+  }
+});
+
+app.get('/api/materials', async (req, res) => {
+  try {
+    const { search, store } = req.query;
+    let query = 'SELECT * FROM material_prices WHERE 1=1';
+    const params = [];
+
+    if (store && store !== 'Semua') {
+      query += ' AND store_name = ?';
+      params.push(store);
+    }
+
+    if (search && typeof search === 'string' && search.trim()) {
+      const q = `%${search.trim().toLowerCase()}%`;
+      query += ' AND (LOWER(name) LIKE ? OR LOWER(store_name) LIKE ? OR LOWER(category) LIKE ? OR LOWER(notes) LIKE ?)';
+      params.push(q, q, q, q);
+    }
+
+    query += ' ORDER BY updated_at DESC, id DESC';
+    const [rows] = await pool.query(query, params);
+    res.json(rows);
+  } catch (err) {
+    console.error('Get materials error:', err);
+    res.status(500).json({ error: 'Gagal memuat daftar harga material.' });
+  }
+});
+
+app.post('/api/materials', async (req, res) => {
+  try {
+    const { name, category, price, unit, store_name, notes } = req.body;
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Nama barang wajib diisi.' });
+    }
+    if (!store_name || typeof store_name !== 'string' || !store_name.trim()) {
+      return res.status(400).json({ error: 'Nama toko wajib diisi atau dipilih.' });
+    }
+    const numPrice = Number(price);
+    if (isNaN(numPrice) || numPrice < 0) {
+      return res.status(400).json({ error: 'Harga harus berupa angka valid.' });
+    }
+
+    const trimmedStore = store_name.trim();
+
+    // Auto add store into stores table if not exists
+    await pool.query('INSERT IGNORE INTO stores (name) VALUES (?)', [trimmedStore]);
+
+    const [result] = await pool.query(
+      'INSERT INTO material_prices (name, category, price, unit, store_name, notes) VALUES (?, ?, ?, ?, ?, ?)',
+      [
+        name.trim(),
+        category?.trim() || 'Umum',
+        numPrice,
+        unit?.trim() || 'pcs',
+        trimmedStore,
+        notes?.trim() || null,
+      ]
+    );
+
+    const [rows] = await pool.query('SELECT * FROM material_prices WHERE id = ?', [result.insertId]);
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error('Create material error:', err);
+    res.status(500).json({ error: 'Gagal menambahkan harga barang.' });
+  }
+});
+
+app.put('/api/materials/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, category, price, unit, store_name, notes } = req.body;
+
+    const [existing] = await pool.query('SELECT * FROM material_prices WHERE id = ?', [Number(id)]);
+    if (existing.length === 0) {
+      return res.status(404).json({ error: 'Data barang tidak ditemukan.' });
+    }
+
+    let finalStore = existing[0].store_name;
+    if (store_name && typeof store_name === 'string' && store_name.trim()) {
+      finalStore = store_name.trim();
+      await pool.query('INSERT IGNORE INTO stores (name) VALUES (?)', [finalStore]);
+    }
+
+    const numPrice = price !== undefined ? Number(price) : existing[0].price;
+
+    await pool.query(
+      `UPDATE material_prices
+       SET name = COALESCE(?, name),
+           category = COALESCE(?, category),
+           price = ?,
+           unit = COALESCE(?, unit),
+           store_name = ?,
+           notes = COALESCE(?, notes),
+           updated_at = NOW()
+       WHERE id = ?`,
+      [
+        name?.trim() || null,
+        category?.trim() || null,
+        numPrice,
+        unit?.trim() || null,
+        finalStore,
+        notes !== undefined ? (notes?.trim() || null) : existing[0].notes,
+        Number(id),
+      ]
+    );
+
+    const [rows] = await pool.query('SELECT * FROM material_prices WHERE id = ?', [Number(id)]);
+    res.json(rows[0]);
+  } catch (err) {
+    console.error('Update material error:', err);
+    res.status(500).json({ error: 'Gagal memperbarui harga barang.' });
+  }
+});
+
+app.delete('/api/materials/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    await pool.query('DELETE FROM material_prices WHERE id = ?', [Number(id)]);
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete material error:', err);
+    res.status(500).json({ error: 'Gagal menghapus harga barang.' });
+  }
+});
+
 // --- GOOGLE DRIVE / FILE UPLOADS ---
 app.post('/api/upload', upload.array('files', 10), async (req, res) => {
   try {
