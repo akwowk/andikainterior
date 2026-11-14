@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ImagePlus, Loader2, X } from 'lucide-react';
 import {
-  CATALOG_CATEGORIES,
+  DEFAULT_CATALOG_CATEGORIES,
   CATALOG_DESCRIPTION_MAX_LENGTH,
   CATALOG_TITLE_MAX_LENGTH,
   createCatalogItem,
@@ -13,16 +13,20 @@ import {
 interface UploadModalProps {
   onClose: () => void;
   onCreated: (item: CatalogItem) => void;
+  categories?: string[];
 }
 
 const inputClass =
   'w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm text-forest-900 placeholder:text-stone-400 transition-colors focus:border-forest-600 focus:outline-none focus:ring-4 focus:ring-forest-100';
 
-export default function UploadModal({ onClose, onCreated }: UploadModalProps) {
+export default function UploadModal({ onClose, onCreated, categories }: UploadModalProps) {
+  const activeCategories =
+    categories && categories.length > 0 ? categories : (DEFAULT_CATALOG_CATEGORIES as unknown as string[]);
+
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<CatalogCategory>('Kitchen Set');
+  const [category, setCategory] = useState<CatalogCategory>(activeCategories[0] || 'Kitchen Set');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -161,7 +165,7 @@ export default function UploadModal({ onClose, onCreated }: UploadModalProps) {
                 className={inputClass}
                 disabled={submitting}
               >
-                {CATALOG_CATEGORIES.map((option) => (
+                {activeCategories.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>

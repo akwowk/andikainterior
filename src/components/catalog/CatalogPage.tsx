@@ -1,12 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Loader2, MessageCircle } from 'lucide-react';
 import CatalogGrid from '@/components/catalog/CatalogGrid';
 import CatalogToolbar, { type CategoryFilter, type SortOrder } from '@/components/catalog/CatalogToolbar';
 import UploadModal from '@/components/catalog/UploadModal';
 import EditModal from '@/components/catalog/EditModal';
+import CategoryManageModal from '@/components/catalog/CategoryManageModal';
+import ImageZoomModal from '@/components/catalog/ImageZoomModal';
 import { useAuth } from '@/context/AuthContext';
 import { useCatalogItems } from '@/hooks/useCatalogItems';
-import { deleteCatalogItem, type CatalogItem } from '@/lib/catalog';
+import {
+  deleteCatalogItem,
+  fetchCategories,
+  type CatalogItem,
+  type CategoryItem,
+} from '@/lib/catalog';
 import { buildWhatsappUrl, siteConfig } from '@/lib/siteConfig';
 
 function matchesQuery(item: CatalogItem, query: string) {
@@ -18,6 +25,14 @@ function matchesQuery(item: CatalogItem, query: string) {
 export default function CatalogPage() {
   const { isAdmin } = useAuth();
   const { items, status, reload, addItem, updateItem, removeItem } = useCatalogItems();
+
+  // Dynamic Categories state
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [categoryManageOpen, setCategoryManageOpen] = useState(false);
+
+  // Lightbox Zoom state
+  const [zoomItem, setZoomItem] = useState<CatalogItem | null>(null);
+
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('Semua');
   const [sort, setSort] = useState<SortOrder>('newest');
@@ -26,6 +41,24 @@ export default function CatalogPage() {
   const [deletingItem, setDeletingItem] = useState<CatalogItem | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // Load categories on mount
+  useEffect(() => {
+    async function loadCats() {
+      const data = await fetchCategories();
+      setCategories(data);
+    }
+    void loadCats();
+  }, []);
+
+  const categoryNames = useMemo(() => categories.map((c) => c.name), [categories]);
+
+  async function handleCategoriesChanged() {
+    const data = await fetchCategories();
+    setCategories(data);
+    // Reload items in case categories were renamed or reassigned
+    void reload();
+  }
 
   const visibleItems = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -91,6 +124,8 @@ export default function CatalogPage() {
           onSortChange={setSort}
           onUploadClick={() => setUploadOpen(true)}
           isAdmin={isAdmin}
+          categories={categoryNames}
+          onManageCategoriesClick={() => setCategoryManageOpen(true)}
         />
 
         <CatalogGrid
@@ -103,6 +138,7 @@ export default function CatalogPage() {
           isAdmin={isAdmin}
           onEditClick={(item) => setEditingItem(item)}
           onDeleteClick={(item) => setDeletingItem(item)}
+          onZoomClick={(item) => setZoomItem(item)}
         />
 
         <div className="mt-20 flex flex-col items-start justify-between gap-6 rounded-3xl bg-forest-900 p-8 text-white md:flex-row md:items-center md:p-10">
@@ -124,7 +160,11 @@ export default function CatalogPage() {
 
       {/* Upload Modal (Only for Admin) */}
       {uploadOpen && isAdmin && (
-        <UploadModal onClose={() => setUploadOpen(false)} onCreated={addItem} />
+        <UploadModal
+          onClose={() => setUploadOpen(false)}
+          onCreated={addItem}
+          categories={categoryNames}
+        />
       )}
 
       {/* Edit Modal (Only for Admin) */}
@@ -133,7 +173,22 @@ export default function CatalogPage() {
           item={editingItem}
           onClose={() => setEditingItem(null)}
           onUpdated={(updated) => updateItem(updated)}
+          categories={categoryNames}
         />
+      )}
+
+      {/* Manage Categories Modal (Only for Admin) */}
+      {categoryManageOpen && isAdmin && (
+        <CategoryManageModal
+          categories={categories}
+          onClose={() => setCategoryManageOpen(false)}
+          onCategoriesChanged={handleCategoriesChanged}
+        />
+      )}
+
+      {/* Image Lightbox & Zoom Modal (Accessible to all users) */}
+      {zoomItem && (
+        <ImageZoomModal item={zoomItem} onClose={() => setZoomItem(null)} />
       )}
 
       {/* Delete Confirmation Modal */}

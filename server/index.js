@@ -595,6 +595,245 @@ app.delete('/api/catalog/:id', async (req, res) => {
   }
 });
 
+// --- RATE LIMITER FOR DOWNLOADS (20 downloads / minute per IP) ---
+const downloadLogs = new Map(); // ip -> Array<timestamp>
+
+function checkDownloadRateLimit(ip) {
+  const now = Date.now();
+  const windowMs = 60 * 1000; // 1 minute
+  const maxRequests = 20;
+
+  const timestamps = (downloadLogs.get(ip) || []).filter((time) => now - time < windowMs);
+
+  if (timestamps.length >= maxRequests) {
+    const oldest = timestamps[0];
+    const retryAfter = Math.ceil((oldest + windowMs - now) / 1000);
+    return { allowed: false, retryAfter, remaining: 0 };
+  }
+
+  timestamps.push(now);
+  downloadLogs.set(ip, timestamps);
+  return { allowed: true, remaining: maxRequests - timestamps.length };
+}
+
+// Cleanup stale download rate limit records every 5 minutes
+setInterval(() => {
+  const now = Date.now();
+  const windowMs = 60 * 1000;
+  for (const [ip, times] of downloadLogs.entries()) {
+    const active = times.filter((t) => now - t < windowMs);
+    if (active.length === 0) {
+      downloadLogs.delete(ip);
+    } else {
+      downloadLogs.set(ip, active);
+    }
+  }
+}, 5 * 60 * 1000);
+
+// Helper to fetch buffer from any image URL (Google Drive, local uploads, external CDN)
+async function getImageBufferFromUrl(imageUrl) {
+  if (!imageUrl) return null;
+
+  // 1. Google Drive file
+  const matchDrive = imageUrl.match(
+    /(?:drive-image\/|lh3\.googleusercontent\.com\/d\/|drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=))([a-zA-Z0-9_-]+)/
+  );
+  if (matchDrive) {
+    const fileId = matchDrive[1];
+    const driveResult = await getGoogleDriveImage(fileId);
+    if (driveResult && driveResult.buffer) {
+      return { buffer: driveResult.buffer, contentType: driveResult.contentType || 'image/jpeg' };
+    }
+  }
+
+  // 2. Local uploads file
+  if (imageUrl.startsWith('/uploads/') || imageUrl.startsWith('uploads/')) {
+    const cleanPath = imageUrl.startsWith('/') ? imageUrl.slice(1) : imageUrl;
+    const localPath = path.resolve(cleanPath);
+    if (fs.existsSync(localPath)) {
+      const buffer = fs.readFileSync(localPath);
+      const ext = path.extname(localPath).toLowerCase();
+      const contentType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+      return { buffer, contentType };
+    }
+  }
+
+  // 3. Remote URL (e.g. Pexels or other CDN)
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+    try {
+      const fetchRes = await fetch(imageUrl);
+      if (fetchRes.ok) {
+        const arrayBuf = await fetchRes.arrayBuffer();
+        return {
+          buffer: Buffer.from(arrayBuf),
+          contentType: fetchRes.headers.get('content-type') || 'image/jpeg',
+        };
+      }
+    } catch (fetchErr) {
+      console.warn('Fetch external image error:', fetchErr.message);
+    }
+  }
+
+  return null;
+}
+
+// Download catalog image endpoint with 20/min rate limit per IP
+app.get('/api/catalog/:id/download', async (req, res) => {
+  try {
+    const clientIp =
+      req.headers['x-forwarded-for']?.toString().split(',')[0].trim() ||
+      req.socket.remoteAddress ||
+      'unknown';
+
+    const rateLimit = checkDownloadRateLimit(clientIp);
+    res.setHeader('X-RateLimit-Limit', '20');
+    res.setHeader('X-RateLimit-Remaining', String(Math.max(0, rateLimit.remaining || 0)));
+
+    if (!rateLimit.allowed) {
+      res.setHeader('Retry-After', String(rateLimit.retryAfter || 60));
+      return res.status(429).json({
+        error: `Batas download tercapai (maksimal 20 download per menit). Silakan coba lagi dalam ${rateLimit.retryAfter} detik.`,
+        retryAfter: rateLimit.retryAfter,
+      });
+    }
+
+    const { id } = req.params;
+    const [rows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [Number(id)]);
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Item katalog tidak ditemukan.' });
+    }
+
+    const item = rows[0];
+    const imageResult = await getImageBufferFromUrl(item.image_url);
+    if (!imageResult || !imageResult.buffer) {
+      return res.status(404).json({ error: 'File gambar tidak dapat ditemukan.' });
+    }
+
+    // Determine extension
+    let ext = '.jpg';
+    const ct = (imageResult.contentType || '').toLowerCase();
+    if (ct.includes('png')) ext = '.png';
+    else if (ct.includes('webp')) ext = '.webp';
+    else if (ct.includes('jpeg') || ct.includes('jpg')) ext = '.jpg';
+
+    // Sanitize title for filename
+    const safeTitle =
+      item.title
+        .replace(/[^a-zA-Z0-9_\- ]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .toLowerCase() || 'katalog-furnitur';
+    const filename = `${safeTitle}-${item.id}${ext}`;
+
+    res.setHeader('Content-Type', imageResult.contentType || 'image/jpeg');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+    );
+    res.setHeader('Content-Length', imageResult.buffer.length);
+    res.send(imageResult.buffer);
+  } catch (err) {
+    console.error('Download error:', err);
+    res.status(500).json({ error: 'Gagal mendownload gambar.' });
+  }
+});
+
+// --- CATEGORIES CRUD ---
+app.get('/api/categories', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT * FROM catalog_categories ORDER BY id ASC');
+    res.json(rows);
+  } catch (err) {
+    console.error('Get categories error:', err);
+    res.status(500).json({ error: 'Gagal memuat kategori.' });
+  }
+});
+
+app.post('/api/categories', async (req, res) => {
+  try {
+    const { name } = req.body;
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Nama kategori wajib diisi.' });
+    }
+    const trimmed = name.trim();
+    if (trimmed.length > 100) {
+      return res.status(400).json({ error: 'Nama kategori maksimal 100 karakter.' });
+    }
+
+    const [existing] = await pool.query('SELECT id FROM catalog_categories WHERE LOWER(name) = LOWER(?)', [trimmed]);
+    if (existing.length > 0) {
+      return res.status(400).json({ error: 'Kategori dengan nama tersebut sudah ada.' });
+    }
+
+    const [result] = await pool.query('INSERT INTO catalog_categories (name) VALUES (?)', [trimmed]);
+    const [rows] = await pool.query('SELECT * FROM catalog_categories WHERE id = ?', [result.insertId]);
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error('Create category error:', err);
+    res.status(500).json({ error: 'Gagal menambahkan kategori.' });
+  }
+});
+
+app.put('/api/categories/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name } = req.body;
+    if (!name || typeof name !== 'string' || !name.trim()) {
+      return res.status(400).json({ error: 'Nama kategori wajib diisi.' });
+    }
+    const trimmed = name.trim();
+
+    const [current] = await pool.query('SELECT * FROM catalog_categories WHERE id = ?', [Number(id)]);
+    if (current.length === 0) {
+      return res.status(404).json({ error: 'Kategori tidak ditemukan.' });
+    }
+    const oldName = current[0].name;
+
+    const [duplicate] = await pool.query(
+      'SELECT id FROM catalog_categories WHERE LOWER(name) = LOWER(?) AND id != ?',
+      [trimmed, Number(id)]
+    );
+    if (duplicate.length > 0) {
+      return res.status(400).json({ error: 'Kategori dengan nama tersebut sudah ada.' });
+    }
+
+    await pool.query('UPDATE catalog_categories SET name = ? WHERE id = ?', [trimmed, Number(id)]);
+
+    // Update existing catalog items with the old category name so they match the updated name
+    await pool.query('UPDATE furniture_catalog SET category = ? WHERE category = ?', [trimmed, oldName]);
+
+    res.json({ id: Number(id), name: trimmed });
+  } catch (err) {
+    console.error('Update category error:', err);
+    res.status(500).json({ error: 'Gagal memperbarui kategori.' });
+  }
+});
+
+app.delete('/api/categories/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [current] = await pool.query('SELECT * FROM catalog_categories WHERE id = ?', [Number(id)]);
+    if (current.length === 0) {
+      return res.status(404).json({ error: 'Kategori tidak ditemukan.' });
+    }
+    const categoryName = current[0].name;
+
+    // Reassign catalog items using this category to 'Lainnya' if exists
+    const [fallback] = await pool.query(
+      "SELECT name FROM catalog_categories WHERE name = 'Lainnya' AND id != ?",
+      [Number(id)]
+    );
+    const fallbackName = fallback.length > 0 ? 'Lainnya' : 'Umum';
+    await pool.query('UPDATE furniture_catalog SET category = ? WHERE category = ?', [fallbackName, categoryName]);
+
+    await pool.query('DELETE FROM catalog_categories WHERE id = ?', [Number(id)]);
+    res.json({ success: true, message: `Kategori ${categoryName} berhasil dihapus.` });
+  } catch (err) {
+    console.error('Delete category error:', err);
+    res.status(500).json({ error: 'Gagal menghapus kategori.' });
+  }
+});
+
 // --- GOOGLE DRIVE / FILE UPLOADS ---
 app.post('/api/upload', upload.array('files', 10), async (req, res) => {
   try {

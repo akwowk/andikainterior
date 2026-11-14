@@ -1,6 +1,16 @@
-import type { ReactNode } from 'react';
-import { AlertCircle, Edit, ImageOff, RotateCcw, SearchX, Trash2 } from 'lucide-react';
-import type { CatalogItem } from '@/lib/catalog';
+import { useState, type ReactNode } from 'react';
+import {
+  AlertCircle,
+  Download,
+  Edit,
+  ImageOff,
+  Loader2,
+  RotateCcw,
+  SearchX,
+  Trash2,
+  ZoomIn,
+} from 'lucide-react';
+import { downloadCatalogItemImage, type CatalogItem } from '@/lib/catalog';
 import type { CatalogStatus } from '@/hooks/useCatalogItems';
 import { formatImageUrl } from '@/lib/imageUrl';
 
@@ -14,6 +24,7 @@ interface CatalogGridProps {
   isAdmin?: boolean;
   onEditClick?: (item: CatalogItem) => void;
   onDeleteClick?: (item: CatalogItem) => void;
+  onZoomClick?: (item: CatalogItem) => void;
 }
 
 const dateFormatter = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -28,7 +39,24 @@ export default function CatalogGrid({
   isAdmin = false,
   onEditClick,
   onDeleteClick,
+  onZoomClick,
 }: CatalogGridProps) {
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [rateLimitNotice, setRateLimitNotice] = useState<string | null>(null);
+
+  async function handleDownload(item: CatalogItem) {
+    if (downloadingId) return;
+    setDownloadingId(item.id);
+    setRateLimitNotice(null);
+
+    const res = await downloadCatalogItemImage(item.id);
+    setDownloadingId(null);
+
+    if (!res.success && res.error) {
+      setRateLimitNotice(res.error);
+      setTimeout(() => setRateLimitNotice(null), 6000);
+    }
+  }
   if (status === 'loading') {
     return (
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Memuat katalog">
@@ -88,64 +116,136 @@ export default function CatalogGrid({
   }
 
   return (
-    <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item) => (
-        <li key={item.id}>
-          <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-wood-200">
-            <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
-              <img
-                src={formatImageUrl(item.imageUrl)}
-                alt={item.title}
-                loading="lazy"
-                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
-              <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-forest-800 shadow-sm backdrop-blur-sm">
-                {item.category}
-              </span>
+    <div className="mt-10">
+      {/* Rate limit / Download notice if triggered */}
+      {rateLimitNotice && (
+        <div className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm animate-fadeIn">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0 text-amber-600" />
+            <span>{rateLimitNotice}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRateLimitNotice(null)}
+            className="rounded-lg p-1 text-amber-700 hover:bg-amber-100"
+          >
+            Tutup
+          </button>
+        </div>
+      )}
 
-              {/* Admin Actions: Edit & Delete */}
-              {isAdmin && (
-                <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-white/95 p-1 shadow-md backdrop-blur-sm">
-                  <button
-                    type="button"
-                    onClick={() => onEditClick?.(item)}
-                    title="Edit gambar"
-                    aria-label={`Edit ${item.title}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-forest-800 transition-colors hover:bg-forest-100 hover:text-forest-900"
-                  >
-                    <Edit className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteClick?.(item)}
-                    title="Hapus gambar"
-                    aria-label={`Hapus ${item.title}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              )}
-            </div>
+      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((item) => (
+          <li key={item.id}>
+            <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-wood-200">
+              {/* Image area with zoom trigger on click */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => onZoomClick?.(item)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onZoomClick?.(item);
+                  }
+                }}
+                title="Klik untuk memperbesar & zoom gambar"
+                className="group/img relative aspect-[4/3] cursor-zoom-in overflow-hidden bg-stone-100"
+              >
+                <img
+                  src={formatImageUrl(item.imageUrl)}
+                  alt={item.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-forest-800 shadow-sm backdrop-blur-sm pointer-events-none">
+                  {item.category}
+                </span>
 
-            <div className="flex flex-1 flex-col p-6">
-              <h3 className="text-lg font-bold leading-[1.25] text-forest-900">{item.title}</h3>
-              {item.description && (
-                <p className="mt-2 line-clamp-2 text-sm leading-[1.5] text-stone-600">{item.description}</p>
-              )}
-              <div className="mt-auto flex items-center justify-between pt-5 text-xs font-semibold text-stone-400">
-                <time dateTime={item.createdAt}>{dateFormatter.format(new Date(item.createdAt))}</time>
-                {isAdmin && (
-                  <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
-                    Admin Mode
+                {/* Hover overlay hint */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 backdrop-blur-[1px] transition-opacity duration-200 group-hover/img:opacity-100">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1.5 text-xs font-bold text-forest-900 shadow-md">
+                    <ZoomIn className="h-3.5 w-3.5" />
+                    Klik untuk Zoom
                   </span>
+                </div>
+
+                {/* Admin Actions: Edit & Delete */}
+                {isAdmin && (
+                  <div
+                    className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/95 p-1 shadow-md backdrop-blur-sm"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onEditClick?.(item)}
+                      title="Edit gambar"
+                      aria-label={`Edit ${item.title}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-forest-800 transition-colors hover:bg-forest-100 hover:text-forest-900"
+                    >
+                      <Edit className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteClick?.(item)}
+                      title="Hapus gambar"
+                      aria-label={`Hapus ${item.title}`}
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 )}
               </div>
-            </div>
-          </article>
-        </li>
-      ))}
-    </ul>
+
+              {/* Details & Actions */}
+              <div className="flex flex-1 flex-col p-6">
+                <h3
+                  onClick={() => onZoomClick?.(item)}
+                  className="text-lg font-bold leading-[1.25] text-forest-900 cursor-pointer hover:text-wood-600 transition-colors"
+                >
+                  {item.title}
+                </h3>
+                {item.description && (
+                  <p className="mt-2 line-clamp-2 text-sm leading-[1.5] text-stone-600">{item.description}</p>
+                )}
+
+                <div className="mt-auto flex items-center justify-between pt-5 text-xs font-semibold text-stone-400">
+                  <time dateTime={item.createdAt}>{dateFormatter.format(new Date(item.createdAt))}</time>
+
+                  <div className="flex items-center gap-2">
+                    {/* Download button for all users */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDownload(item);
+                      }}
+                      disabled={downloadingId === item.id}
+                      title="Download gambar (Maksimal 20 download/menit)"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-forest-800 shadow-sm transition hover:border-wood-300 hover:bg-stone-50 hover:text-wood-700 disabled:opacity-50"
+                    >
+                      {downloadingId === item.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Download className="h-3.5 w-3.5" />
+                      )}
+                      <span>{downloadingId === item.id ? 'Mengunduh...' : 'Download'}</span>
+                    </button>
+
+                    {isAdmin && (
+                      <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
+                        Admin
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

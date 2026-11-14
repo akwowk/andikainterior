@@ -1,5 +1,5 @@
-import { ChevronDown, Search, Upload } from 'lucide-react';
-import { CATALOG_CATEGORIES, type CatalogCategory } from '@/lib/catalog';
+import { ChevronDown, FolderCog, Search, Upload } from 'lucide-react';
+import { DEFAULT_CATALOG_CATEGORIES, type CatalogCategory } from '@/lib/catalog';
 
 export type CategoryFilter = 'Semua' | CatalogCategory;
 export type SortOrder = 'newest' | 'oldest';
@@ -13,9 +13,9 @@ interface CatalogToolbarProps {
   onSortChange: (value: SortOrder) => void;
   onUploadClick: () => void;
   isAdmin?: boolean;
+  categories?: string[];
+  onManageCategoriesClick?: () => void;
 }
-
-const categoryOptions: CategoryFilter[] = ['Semua', ...CATALOG_CATEGORIES];
 
 export default function CatalogToolbar({
   query,
@@ -26,7 +26,11 @@ export default function CatalogToolbar({
   onSortChange,
   onUploadClick,
   isAdmin = false,
+  categories,
+  onManageCategoriesClick,
 }: CatalogToolbarProps) {
+  const activeCategories = categories && categories.length > 0 ? categories : (DEFAULT_CATALOG_CATEGORIES as unknown as string[]);
+  const categoryOptions: CategoryFilter[] = ['Semua', ...activeCategories];
   return (
     <div className="mt-12 flex flex-col gap-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -57,14 +61,27 @@ export default function CatalogToolbar({
           </label>
 
           {isAdmin && (
-            <button
-              type="button"
-              onClick={onUploadClick}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-forest-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-forest-800 hover:shadow-md"
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              Unggah Gambar
-            </button>
+            <div className="flex items-center gap-2">
+              {onManageCategoriesClick && (
+                <button
+                  type="button"
+                  onClick={onManageCategoriesClick}
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-forest-300 bg-white px-4 py-3.5 text-sm font-semibold text-forest-800 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-forest-50 hover:border-forest-400"
+                >
+                  <FolderCog className="h-4 w-4" aria-hidden="true" />
+                  <span>Kelola Kategori</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={onUploadClick}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-forest-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-forest-800 hover:shadow-md"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                Unggah Gambar
+              </button>
+            </div>
           )}
         </div>
       </div>

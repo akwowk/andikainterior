@@ -1,6 +1,6 @@
 import { apiRequest } from '@/lib/api';
 
-export const CATALOG_CATEGORIES = [
+export const DEFAULT_CATALOG_CATEGORIES = [
   'Kitchen Set',
   'Lemari',
   'Walk-in Closet',
@@ -9,7 +9,15 @@ export const CATALOG_CATEGORIES = [
   'Lainnya',
 ] as const;
 
-export type CatalogCategory = (typeof CATALOG_CATEGORIES)[number];
+export const CATALOG_CATEGORIES = DEFAULT_CATALOG_CATEGORIES;
+
+export type CatalogCategory = string;
+
+export interface CategoryItem {
+  id: number;
+  name: string;
+  created_at?: string;
+}
 
 export interface CatalogItem {
   id: string;
@@ -122,4 +130,85 @@ export async function deleteCatalogItem(id: string): Promise<void> {
   await apiRequest(`/catalog/${id}`, {
     method: 'DELETE',
   });
+}
+
+// --- CATEGORIES API ---
+export async function fetchCategories(): Promise<CategoryItem[]> {
+  try {
+    return await apiRequest<CategoryItem[]>('/categories');
+  } catch (err) {
+    console.warn('Gagal memuat kategori dari MariaDB:', err);
+    return DEFAULT_CATALOG_CATEGORIES.map((name, index) => ({ id: index + 1, name }));
+  }
+}
+
+export async function createCategory(name: string): Promise<CategoryItem> {
+  return await apiRequest<CategoryItem>('/categories', {
+    method: 'POST',
+    body: JSON.stringify({ name: name.trim() }),
+  });
+}
+
+export async function updateCategory(id: number, name: string): Promise<CategoryItem> {
+  return await apiRequest<CategoryItem>(`/categories/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ name: name.trim() }),
+  });
+}
+
+export async function deleteCategory(id: number): Promise<void> {
+  await apiRequest(`/categories/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+// --- DOWNLOAD WITH RATE LIMIT (20/min) ---
+export async function downloadCatalogItemImage(id: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const res = await fetch(`/api/catalog/${id}/download`);
+    if (res.status === 429) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        error:
+          data.error ||
+          'Batas download tercapai (maksimal 20 download per menit). Silakan coba lagi beberapa saat lagi.',
+      };
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return { success: false, error: data.error || 'Gagal mendownload gambar.' };
+    }
+
+    // Extract filename from Content-Disposition if present
+    const disposition = res.headers.get('content-disposition');
+    let filename = `furniture-${id}.jpg`;
+    if (disposition) {
+      const utfMatch = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+      if (utfMatch && utfMatch[1]) {
+        filename = decodeURIComponent(utfMatch[1]);
+      } else {
+        const standardMatch = disposition.match(/filename="?([^";]+)"?/i);
+        if (standardMatch && standardMatch[1]) {
+          filename = standardMatch[1];
+        }
+      }
+    }
+
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Terjadi kesalahan jaringan saat mendownload.',
+    };
+  }
 }
