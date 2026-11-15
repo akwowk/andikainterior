@@ -86,14 +86,14 @@ INSERT IGNORE INTO catalog_categories (name) VALUES
 ('Furnitur Studio'),
 ('Lainnya');
 
--- Seed default admin if not exists
+-- Seed default admin if not exists (Password: admin123 hashed with bcrypt)
 INSERT INTO users (email, password, role, full_name, phone, address)
-VALUES ('admin@arkayafurniture.com', 'admin123', 'admin', 'Administrator Arkaya', '081234567890', 'Workshop Arkaya, Bandung')
+VALUES ('admin@arkayafurniture.com', '$2b$10$h5cg.ERVoIIabeDxkfY/UOGGfEy3stpRNCXqJkdvax3rp6aZbJjy2', 'admin', 'Administrator Arkaya', '081234567890', 'Workshop Arkaya, Bandung')
 ON DUPLICATE KEY UPDATE email=email;
 
--- Seed initial customer demo if not exists
+-- Seed initial customer demo if not exists (Password: rina123 hashed with bcrypt)
 INSERT INTO users (email, password, role, full_name, phone, address)
-VALUES ('rina@gmail.com', 'rina123', 'customer', 'Ibu Rina Setiawan', '081298765432', 'Komp. Setiabudi Regency Blok C No. 12, Bandung')
+VALUES ('rina@gmail.com', '$2b$10$P5I8213bLOFWBnWDUVPQU.X/wdPS3x.AI8jAKX6kb0b6CoUKzAKLS', 'customer', 'Ibu Rina Setiawan', '081298765432', 'Komp. Setiabudi Regency Blok C No. 12, Bandung')
 ON DUPLICATE KEY UPDATE email=email;
 
 -- Seed initial project for demo customer if none exists

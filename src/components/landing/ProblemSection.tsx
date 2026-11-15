@@ -24,8 +24,8 @@ const problems = [
 
 export default function Problems() {
   return (
-    <section className="bg-white py-24 md:py-32">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <section className="bg-white py-20 sm:py-24 md:py-32 w-full max-w-full overflow-hidden">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Masalah Anda"
           title="Pernah mengalami hal seperti ini?"

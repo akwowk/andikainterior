@@ -30,8 +30,8 @@ const solutions = [
 
 export default function Solutions() {
   return (
-    <section id="solusi" className="scroll-mt-20 bg-forest-900 py-24 text-white md:py-32">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <section id="solusi" className="scroll-mt-20 bg-forest-900 py-20 sm:py-24 text-white md:py-32 w-full max-w-full overflow-hidden">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Solusi Kami"
           title={<>Furnitur yang dibuat untuk <span className="text-wood-300">rumah Anda</span></>}

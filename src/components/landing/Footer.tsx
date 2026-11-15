@@ -11,8 +11,8 @@ function TikTokIcon({ className }: { className?: string }) {
 
 export default function Footer() {
   return (
-    <footer className="bg-white pb-10 pt-20">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <footer className="bg-white pb-10 pt-16 sm:pt-20 w-full max-w-full overflow-hidden">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 border-b border-stone-200 pb-14 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <a href="#top" className="flex items-center gap-2.5">

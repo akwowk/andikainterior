@@ -93,22 +93,22 @@ export default function CatalogPage() {
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 pb-24 pt-32 md:pb-32 md:pt-40">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <main className="min-h-screen bg-stone-50 pb-20 sm:pb-24 pt-28 sm:pt-32 md:pb-32 md:pt-40 w-full max-w-full overflow-x-hidden">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 w-full max-w-full">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-wood-600">Katalog</p>
-            <h1 className="mt-4 text-3xl font-bold leading-[1.2] text-forest-900 md:text-4xl lg:text-[2.75rem]">
+            <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-wood-600">Katalog</p>
+            <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold leading-[1.2] text-forest-900 md:text-4xl lg:text-[2.75rem] break-words">
               Inspirasi furnitur untuk setiap ruang
             </h1>
-            <p className="mt-5 text-base leading-[1.5] text-stone-600 md:text-lg">
+            <p className="mt-3 sm:mt-5 text-sm leading-[1.6] text-stone-600 sm:text-base md:text-lg">
               Jelajahi contoh kitchen set, lemari, dan furnitur yang sudah kami kerjakan. Cari berdasarkan kata kunci atau
               kategori.
             </p>
           </div>
 
           {isAdmin && (
-            <div className="flex items-center gap-2 rounded-2xl border border-forest-200 bg-forest-50 px-4 py-2.5 text-xs font-semibold text-forest-800">
+            <div className="flex items-center gap-2 rounded-2xl border border-forest-200 bg-forest-50 px-4 py-2.5 text-xs font-semibold text-forest-800 self-start md:self-auto">
               <span className="h-2 w-2 rounded-full bg-forest-600 animate-pulse" />
               Mode Admin Aktif: Anda dapat menambah, mengedit, & menghapus gambar
             </div>
@@ -141,16 +141,16 @@ export default function CatalogPage() {
           onZoomClick={(item) => setZoomItem(item)}
         />
 
-        <div className="mt-20 flex flex-col items-start justify-between gap-6 rounded-3xl bg-forest-900 p-8 text-white md:flex-row md:items-center md:p-10">
+        <div className="mt-16 sm:mt-20 flex flex-col items-start justify-between gap-6 rounded-3xl bg-forest-900 p-6 sm:p-8 text-white md:flex-row md:items-center md:p-10 w-full">
           <div>
-            <p className="text-xl font-bold">Ingin furnitur seperti ini untuk rumah Anda?</p>
-            <p className="mt-2 text-sm text-forest-100/90">Konsultasikan ukuran ruang dan budget Anda, survey gratis.</p>
+            <p className="text-lg sm:text-xl font-bold">Ingin furnitur seperti ini untuk rumah Anda?</p>
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-forest-100/90">Konsultasikan ukuran ruang dan budget Anda, survey gratis.</p>
           </div>
           <a
             href={buildWhatsappUrl('Halo Andika Interior, saya tertarik dengan furnitur di katalog Anda.')}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-wood-600 px-6 py-3.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-wood-700"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-wood-600 px-6 py-3.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-wood-700 w-full sm:w-auto text-center"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
             Chat {siteConfig.name}

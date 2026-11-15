@@ -23,12 +23,14 @@ export default function Navbar() {
           : 'bg-white/0'
       }`}
     >
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6 lg:px-8">
-        <a href="#top" className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-700 text-white shadow">
+      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <a href="#top" className="flex items-center gap-2 sm:gap-2.5">
+          <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-forest-700 text-white shadow">
             <Trees className="h-5 w-5" aria-hidden="true" />
           </span>
-          <span className="text-lg font-bold tracking-tight text-forest-900">{siteConfig.name}</span>
+          <span className="text-base sm:text-lg font-bold tracking-tight text-forest-900 truncate max-w-[200px] sm:max-w-none">
+            {siteConfig.name}
+          </span>
         </a>
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Navigasi utama">
@@ -105,7 +107,7 @@ export default function Navbar() {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-stone-200 bg-white px-6 pb-6 pt-2 md:hidden">
+        <div className="border-t border-stone-200 bg-white px-4 sm:px-6 pb-6 pt-2 md:hidden w-full max-w-full overflow-hidden shadow-lg">
           <nav className="flex flex-col" aria-label="Navigasi mobile">
             {navLinks.map((link) => (
               <a

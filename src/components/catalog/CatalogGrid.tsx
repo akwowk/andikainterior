@@ -134,10 +134,10 @@ export default function CatalogGrid({
         </div>
       )}
 
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <li key={item.id}>
-            <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-wood-200">
+          <li key={item.id} className="min-w-0">
+            <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl sm:rounded-3xl bg-white ring-1 ring-stone-200 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:ring-wood-200">
               {/* Image area with zoom trigger on click */}
               <div
                 role="button"
@@ -158,7 +158,7 @@ export default function CatalogGrid({
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-forest-800 shadow-sm backdrop-blur-sm pointer-events-none">
+                <span className="absolute left-3 top-3 sm:left-4 sm:top-4 rounded-full bg-white/95 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-forest-800 shadow-sm backdrop-blur-sm pointer-events-none">
                   {item.category}
                 </span>
 
@@ -173,7 +173,7 @@ export default function CatalogGrid({
                 {/* Admin Actions: Edit & Delete */}
                 {isAdmin && (
                   <div
-                    className="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white/95 p-1 shadow-md backdrop-blur-sm"
+                    className="absolute right-2.5 top-2.5 sm:right-3 sm:top-3 z-10 flex items-center gap-1 rounded-full bg-white/95 p-1 shadow-md backdrop-blur-sm"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <button
@@ -181,39 +181,39 @@ export default function CatalogGrid({
                       onClick={() => onEditClick?.(item)}
                       title="Edit gambar"
                       aria-label={`Edit ${item.title}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-forest-800 transition-colors hover:bg-forest-100 hover:text-forest-900"
+                      className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full text-forest-800 transition-colors hover:bg-forest-100 hover:text-forest-900"
                     >
-                      <Edit className="h-4 w-4" />
+                      <Edit className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() => onDeleteClick?.(item)}
                       title="Hapus gambar"
                       aria-label={`Hapus ${item.title}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
+                      className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full text-red-600 transition-colors hover:bg-red-50 hover:text-red-700"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     </button>
                   </div>
                 )}
               </div>
 
               {/* Details & Actions */}
-              <div className="flex flex-1 flex-col p-6">
+              <div className="flex flex-1 flex-col p-4 sm:p-6 min-w-0">
                 <h3
                   onClick={() => onZoomClick?.(item)}
-                  className="text-lg font-bold leading-[1.25] text-forest-900 cursor-pointer hover:text-wood-600 transition-colors"
+                  className="text-base sm:text-lg font-bold leading-[1.3] text-forest-900 cursor-pointer hover:text-wood-600 transition-colors break-words"
                 >
                   {item.title}
                 </h3>
                 {item.description && (
-                  <p className="mt-2 line-clamp-2 text-sm leading-[1.5] text-stone-600">{item.description}</p>
+                  <p className="mt-2 line-clamp-2 text-xs sm:text-sm leading-[1.5] text-stone-600 break-words">{item.description}</p>
                 )}
 
-                <div className="mt-auto flex items-center justify-between pt-5 text-xs font-semibold text-stone-400">
-                  <time dateTime={item.createdAt}>{dateFormatter.format(new Date(item.createdAt))}</time>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 sm:pt-5 text-xs font-semibold text-stone-400">
+                  <time dateTime={item.createdAt} className="shrink-0">{dateFormatter.format(new Date(item.createdAt))}</time>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     {/* Download button for all users */}
                     <button
                       type="button"
@@ -223,7 +223,7 @@ export default function CatalogGrid({
                       }}
                       disabled={downloadingId === item.id}
                       title="Download gambar (Maksimal 20 download/menit)"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-forest-800 shadow-sm transition hover:border-wood-300 hover:bg-stone-50 hover:text-wood-700 disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-white px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-forest-800 shadow-sm transition hover:border-wood-300 hover:bg-stone-50 hover:text-wood-700 disabled:opacity-50"
                     >
                       {downloadingId === item.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -234,7 +234,7 @@ export default function CatalogGrid({
                     </button>
 
                     {isAdmin && (
-                      <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">
+                      <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-medium text-stone-600">
                         Admin
                       </span>
                     )}

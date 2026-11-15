@@ -47,8 +47,8 @@ const projects = [
 
 export default function Gallery() {
   return (
-    <section id="portofolio" className="scroll-mt-20 bg-stone-50 py-24 md:py-32">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <section id="portofolio" className="scroll-mt-20 bg-stone-50 py-20 sm:py-24 md:py-32 w-full max-w-full overflow-hidden">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
             align="left"
@@ -56,7 +56,7 @@ export default function Gallery() {
             title="Hasil karya yang sudah berdiri di rumah pelanggan"
             description="Setiap proyek dikerjakan dengan detail yang sama, dari kitchen set kecil hingga satu rumah penuh."
           />
-          <div className="flex shrink-0 items-center gap-6">
+          <div className="flex flex-wrap shrink-0 items-center gap-4 sm:gap-6">
             <a
               href="#/katalog"
               className="text-sm font-semibold text-forest-700 transition-colors hover:text-forest-900"

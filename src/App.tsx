@@ -30,7 +30,7 @@ function App() {
   }, [route]);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white">
       <Navbar />
       {route === 'catalog' ? (
         <CatalogPage />

@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Lock, LogIn, Mail, ShieldAlert, Sparkles, Trees } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Mail, ShieldAlert, Trees } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { DEFAULT_ADMIN_EMAIL, DEFAULT_ADMIN_PASSWORD } from '@/lib/auth';
 import { siteConfig } from '@/lib/siteConfig';
 
 export default function LoginPage() {
@@ -33,18 +32,6 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
-  }
-
-  function fillAdminCredentials() {
-    setEmail(DEFAULT_ADMIN_EMAIL);
-    setPassword(DEFAULT_ADMIN_PASSWORD);
-    setError(null);
-  }
-
-  function fillCustomerCredentials() {
-    setEmail('rina@gmail.com');
-    setPassword('rina123');
-    setError(null);
   }
 
   return (

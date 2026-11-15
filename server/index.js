@@ -12,6 +12,7 @@ dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 import { pool, testConnection } from './db.js';
 import { uploadToGoogleDrive, getGoogleDriveImage } from './googleDrive.js';
+import bcrypt from 'bcryptjs';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -74,8 +75,8 @@ app.post('/api/auth/login', async (req, res) => {
 
     const cleanEmail = email.trim().toLowerCase();
     const [rows] = await pool.query(
-      'SELECT id, email, full_name, role, phone, address, created_at FROM users WHERE LOWER(email) = ? AND password = ?',
-      [cleanEmail, password]
+      'SELECT id, email, password, full_name, role, phone, address, created_at FROM users WHERE LOWER(email) = ?',
+      [cleanEmail]
     );
 
     if (rows.length === 0) {
@@ -83,7 +84,30 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     const user = rows[0];
-    res.json(user);
+    let isMatch = false;
+
+    // 1. Try bcrypt compare (secure hashed passwords)
+    try {
+      isMatch = await bcrypt.compare(password, user.password);
+    } catch {
+      isMatch = false;
+    }
+
+    // 2. Backward compatibility & auto-migration: if legacy plaintext matches, auto-hash and update
+    if (!isMatch && user.password === password) {
+      isMatch = true;
+      const hashedPassword = await bcrypt.hash(password, 10);
+      await pool.query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, user.id]);
+      console.log(`[Security] Upgraded legacy password for user ${user.email} to bcrypt hash.`);
+    }
+
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Email atau password salah.' });
+    }
+
+    // Exclude password from response payload
+    const { password: _, ...userSafe } = user;
+    res.json(userSafe);
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Terjadi kesalahan pada database.' });
@@ -117,9 +141,12 @@ app.post('/api/auth/customers', async (req, res) => {
       return res.status(400).json({ error: 'Email tersebut sudah terdaftar.' });
     }
 
+    // Hash password with bcrypt before storing
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const [result] = await pool.query(
       'INSERT INTO users (full_name, email, password, role, phone, address) VALUES (?, ?, ?, "customer", ?, ?)',
-      [full_name.trim(), cleanEmail, password, phone?.trim() || null, address?.trim() || null]
+      [full_name.trim(), cleanEmail, hashedPassword, phone?.trim() || null, address?.trim() || null]
     );
 
     const newCustomerId = result.insertId;

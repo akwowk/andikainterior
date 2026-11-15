@@ -49,8 +49,8 @@ const packages = [
 
 export default function Pricing() {
   return (
-    <section id="harga" className="scroll-mt-20 bg-stone-50 py-24 md:py-32">
-      <div className="mx-auto max-w-6xl px-6 lg:px-8">
+    <section id="harga" className="scroll-mt-20 bg-stone-50 py-20 sm:py-24 md:py-32 w-full max-w-full overflow-hidden">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-wood-600">
             Paket & Harga
@@ -70,7 +70,7 @@ export default function Pricing() {
           {packages.map((pkg) => (
             <article
               key={pkg.name}
-              className={`relative flex flex-col rounded-3xl p-8 transition-all duration-300 hover:-translate-y-1 ${
+              className={`relative flex flex-col rounded-3xl p-6 sm:p-8 transition-all duration-300 hover:-translate-y-1 ${
                 pkg.highlighted
                   ? 'bg-forest-900 text-white shadow-2xl ring-1 ring-forest-700 lg:-my-4 lg:py-12'
                   : 'border border-stone-200 bg-white shadow-sm hover:shadow-xl'

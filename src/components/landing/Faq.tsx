@@ -29,8 +29,8 @@ export default function Faq() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-white py-24 md:py-32">
-      <div className="mx-auto grid max-w-6xl gap-16 px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-24 lg:px-8">
+    <section id="faq" className="scroll-mt-20 bg-white py-20 sm:py-24 md:py-32 w-full max-w-full overflow-hidden">
+      <div className="mx-auto grid max-w-6xl gap-10 sm:gap-16 px-4 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-24 lg:px-8">
         <div className="lg:sticky lg:top-32 lg:self-start">
           <SectionHeading
             align="left"
