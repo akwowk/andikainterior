@@ -49,6 +49,18 @@ CREATE TABLE IF NOT EXISTS furniture_catalog (
   category VARCHAR(100) NOT NULL,
   description TEXT NULL,
   image_url VARCHAR(2048) NOT NULL,
+  original_drive_file_id VARCHAR(255) NULL,
+  original_drive_url VARCHAR(2048) NULL,
+  thumbnail_r2_key VARCHAR(500) NULL,
+  thumbnail_url VARCHAR(2048) NULL,
+  medium_r2_key VARCHAR(500) NULL,
+  medium_url VARCHAR(2048) NULL,
+  original_filename VARCHAR(255) NULL,
+  original_mime_type VARCHAR(100) NULL,
+  original_size BIGINT NULL,
+  original_width INT NULL,
+  original_height INT NULL,
+  processing_status VARCHAR(50) NOT NULL DEFAULT 'completed',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

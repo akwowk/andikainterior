@@ -21,3 +21,34 @@ export function formatImageUrl(url: string | null | undefined): string {
   return trimmed;
 }
 
+export interface ImageVariantSource {
+  imageUrl?: string | null;
+  thumbnailUrl?: string | null;
+  mediumUrl?: string | null;
+  originalDriveUrl?: string | null;
+}
+
+/**
+ * Returns the best thumbnail URL (Cloudflare R2 WebP thumbnail with fallback)
+ */
+export function getThumbnailUrl(item: ImageVariantSource | null | undefined): string {
+  if (!item) return '';
+  return formatImageUrl(item.thumbnailUrl || item.imageUrl);
+}
+
+/**
+ * Returns the best medium resolution URL (Cloudflare R2 WebP medium with fallback)
+ */
+export function getMediumUrl(item: ImageVariantSource | null | undefined): string {
+  if (!item) return '';
+  return formatImageUrl(item.mediumUrl || item.thumbnailUrl || item.imageUrl);
+}
+
+/**
+ * Returns the original high-resolution URL (Google Drive original with fallback)
+ */
+export function getOriginalUrl(item: ImageVariantSource | null | undefined): string {
+  if (!item) return '';
+  return formatImageUrl(item.originalDriveUrl || item.mediumUrl || item.imageUrl);
+}
+

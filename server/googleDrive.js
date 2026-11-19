@@ -56,10 +56,11 @@ export async function getDriveAccessToken() {
   }
 }
 
-// Upload file to Google Drive
-export async function uploadToGoogleDrive(file) {
+// Upload file to Google Drive with full metadata object
+export async function uploadToGoogleDriveWithMeta(file) {
   const accessToken = await getDriveAccessToken();
   const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
+  const fileBuffer = file.buffer || (file.path ? fs.readFileSync(file.path) : Buffer.from([]));
 
   if (accessToken) {
     try {
@@ -72,8 +73,6 @@ export async function uploadToGoogleDrive(file) {
       const boundary = '-------' + crypto.randomBytes(16).toString('hex');
       const delimiter = `\r\n--${boundary}\r\n`;
       const closeDelimiter = `\r\n--${boundary}--`;
-
-      const fileBuffer = file.buffer || (file.path ? fs.readFileSync(file.path) : Buffer.from([]));
 
       const multipartBody = Buffer.concat([
         Buffer.from(
@@ -127,8 +126,12 @@ export async function uploadToGoogleDrive(file) {
       fs.writeFileSync(metaPath, JSON.stringify({ contentType: file.mimetype }));
 
       console.log(`[Google Drive API] File successfully uploaded to Google Drive! File ID: ${fileId}`);
-      // Return local proxy URL that will securely stream the image without hotlinking block
-      return `/api/drive-image/${fileId}`;
+      return {
+        fileId,
+        url: `/api/drive-image/${fileId}`,
+        storage: 'drive',
+        originalFilename: file.originalname,
+      };
     } catch (err) {
       console.warn('[Google Drive API] Upload failed, falling back to local storage:', err.message);
     }
@@ -144,12 +147,51 @@ export async function uploadToGoogleDrive(file) {
   const filename = `${crypto.randomUUID()}${ext}`;
   const filepath = path.join(uploadsDir, filename);
 
-  const fileData = file.buffer || (file.path ? fs.readFileSync(file.path) : null);
-  if (fileData) {
-    fs.writeFileSync(filepath, fileData);
+  if (fileBuffer.length > 0) {
+    fs.writeFileSync(filepath, fileBuffer);
   }
 
-  return `/uploads/${filename}`;
+  return {
+    fileId: null,
+    url: `/uploads/${filename}`,
+    storage: 'local',
+    originalFilename: file.originalname,
+  };
+}
+
+// Upload file to Google Drive (legacy signature, returns string URL)
+export async function uploadToGoogleDrive(file) {
+  const result = await uploadToGoogleDriveWithMeta(file);
+  return result.url;
+}
+
+// Delete file from Google Drive (for cleanup or deletion)
+export async function deleteFromGoogleDrive(fileId) {
+  if (!fileId) return false;
+  try {
+    const accessToken = await getDriveAccessToken();
+    if (accessToken) {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      });
+      if (res.ok || res.status === 204) {
+        console.log(`[Google Drive API] Deleted file: ${fileId}`);
+      }
+    }
+
+    // Also remove from local cache
+    const cachePath = path.join(driveCacheDir, fileId);
+    const metaPath = path.join(driveCacheDir, `${fileId}.meta`);
+    if (fs.existsSync(cachePath)) fs.unlinkSync(cachePath);
+    if (fs.existsSync(metaPath)) fs.unlinkSync(metaPath);
+    return true;
+  } catch (err) {
+    console.warn(`[Google Drive Delete Error] Failed to delete ${fileId}:`, err.message);
+    return false;
+  }
 }
 
 // Fetch file from Google Drive via API or local cache

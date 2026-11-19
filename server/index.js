@@ -11,7 +11,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 import { pool, testConnection } from './db.js';
-import { uploadToGoogleDrive, getGoogleDriveImage } from './googleDrive.js';
+import { uploadToGoogleDrive, getGoogleDriveImage, deleteFromGoogleDrive } from './googleDrive.js';
+import { uploadHybridImage } from './hybridStorage.js';
+import { deleteFromR2 } from './r2Storage.js';
 import bcrypt from 'bcryptjs';
 
 const app = express();
@@ -535,14 +537,33 @@ app.delete('/api/projects/:projectId/updates/:updateId', async (req, res) => {
 app.get('/api/catalog', async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM furniture_catalog ORDER BY created_at DESC');
-    const formatted = rows.map((item) => ({
-      id: String(item.id),
-      title: item.title,
-      category: item.category,
-      description: item.description,
-      imageUrl: normalizeDriveUrl(item.image_url),
-      createdAt: item.created_at,
-    }));
+    const formatted = rows.map((item) => {
+      const fallbackUrl = normalizeDriveUrl(item.image_url);
+      const thumb = item.thumbnail_url || fallbackUrl;
+      const medium = item.medium_url || thumb;
+      const original = item.original_drive_url || fallbackUrl;
+
+      return {
+        id: String(item.id),
+        title: item.title,
+        category: item.category,
+        description: item.description,
+        imageUrl: thumb,
+        thumbnailUrl: thumb,
+        mediumUrl: medium,
+        originalDriveUrl: original,
+        originalDriveFileId: item.original_drive_file_id || null,
+        thumbnailR2Key: item.thumbnail_r2_key || null,
+        mediumR2Key: item.medium_r2_key || null,
+        originalFilename: item.original_filename || null,
+        originalMimeType: item.original_mime_type || null,
+        originalSize: item.original_size ? Number(item.original_size) : null,
+        originalWidth: item.original_width ? Number(item.original_width) : null,
+        originalHeight: item.original_height ? Number(item.original_height) : null,
+        processingStatus: item.processing_status || 'completed',
+        createdAt: item.created_at,
+      };
+    });
     res.json(formatted);
   } catch (err) {
     console.error('Get catalog error:', err);
@@ -552,24 +573,84 @@ app.get('/api/catalog', async (req, res) => {
 
 app.post('/api/catalog', async (req, res) => {
   try {
-    const { title, category, description, imageUrl } = req.body;
-    if (!title || !imageUrl) {
-      return res.status(400).json({ error: 'Judul dan URL gambar wajib diisi.' });
+    const {
+      title,
+      category,
+      description,
+      imageUrl,
+      thumbnailUrl,
+      mediumUrl,
+      originalDriveUrl,
+      originalDriveFileId,
+      thumbnailR2Key,
+      mediumR2Key,
+      originalFilename,
+      originalMimeType,
+      originalSize,
+      originalWidth,
+      originalHeight,
+      processingStatus = 'completed',
+    } = req.body;
+
+    const finalThumb = thumbnailUrl || imageUrl;
+    const finalMedium = mediumUrl || finalThumb;
+    const finalOriginal = originalDriveUrl || finalThumb;
+
+    if (!title || !finalThumb) {
+      return res.status(400).json({ error: 'Judul dan gambar wajib diisi.' });
     }
 
     const [result] = await pool.query(
-      'INSERT INTO furniture_catalog (title, category, description, image_url) VALUES (?, ?, ?, ?)',
-      [title.trim(), category, description?.trim() || null, imageUrl]
+      `INSERT INTO furniture_catalog
+       (title, category, description, image_url,
+        original_drive_file_id, original_drive_url,
+        thumbnail_r2_key, thumbnail_url,
+        medium_r2_key, medium_url,
+        original_filename, original_mime_type,
+        original_size, original_width, original_height,
+        processing_status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        title.trim(),
+        category,
+        description?.trim() || null,
+        finalThumb,
+        originalDriveFileId || null,
+        finalOriginal,
+        thumbnailR2Key || null,
+        finalThumb,
+        mediumR2Key || null,
+        finalMedium,
+        originalFilename || null,
+        originalMimeType || null,
+        originalSize ? Number(originalSize) : null,
+        originalWidth ? Number(originalWidth) : null,
+        originalHeight ? Number(originalHeight) : null,
+        processingStatus,
+      ]
     );
 
     const [rows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [result.insertId]);
     const item = rows[0];
+    const fallbackUrl = normalizeDriveUrl(item.image_url);
+    const thumb = item.thumbnail_url || fallbackUrl;
+
     res.status(201).json({
       id: String(item.id),
       title: item.title,
       category: item.category,
       description: item.description,
-      imageUrl: normalizeDriveUrl(item.image_url),
+      imageUrl: thumb,
+      thumbnailUrl: thumb,
+      mediumUrl: item.medium_url || thumb,
+      originalDriveUrl: item.original_drive_url || fallbackUrl,
+      originalDriveFileId: item.original_drive_file_id || null,
+      thumbnailR2Key: item.thumbnail_r2_key || null,
+      mediumR2Key: item.medium_r2_key || null,
+      originalFilename: item.original_filename || null,
+      originalWidth: item.original_width || null,
+      originalHeight: item.original_height || null,
+      processingStatus: item.processing_status,
       createdAt: item.created_at,
     });
   } catch (err) {
@@ -581,28 +662,91 @@ app.post('/api/catalog', async (req, res) => {
 app.put('/api/catalog/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, category, description, imageUrl } = req.body;
+    const {
+      title,
+      category,
+      description,
+      imageUrl,
+      thumbnailUrl,
+      mediumUrl,
+      originalDriveUrl,
+      originalDriveFileId,
+      thumbnailR2Key,
+      mediumR2Key,
+      originalFilename,
+      originalMimeType,
+      originalSize,
+      originalWidth,
+      originalHeight,
+    } = req.body;
+
+    const [existingRows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [Number(id)]);
+    if (existingRows.length === 0) return res.status(404).json({ error: 'Item katalog tidak ditemukan.' });
+    const existing = existingRows[0];
+
+    const finalThumb = thumbnailUrl || imageUrl || existing.thumbnail_url || existing.image_url;
+    const finalMedium = mediumUrl || existing.medium_url || finalThumb;
+    const finalOriginal = originalDriveUrl || existing.original_drive_url || finalThumb;
 
     await pool.query(
       `UPDATE furniture_catalog
        SET title = COALESCE(?, title),
            category = COALESCE(?, category),
            description = COALESCE(?, description),
-           image_url = COALESCE(?, image_url)
+           image_url = COALESCE(?, image_url),
+           thumbnail_url = COALESCE(?, thumbnail_url),
+           medium_url = COALESCE(?, medium_url),
+           original_drive_url = COALESCE(?, original_drive_url),
+           original_drive_file_id = COALESCE(?, original_drive_file_id),
+           thumbnail_r2_key = COALESCE(?, thumbnail_r2_key),
+           medium_r2_key = COALESCE(?, medium_r2_key),
+           original_filename = COALESCE(?, original_filename),
+           original_mime_type = COALESCE(?, original_mime_type),
+           original_size = COALESCE(?, original_size),
+           original_width = COALESCE(?, original_width),
+           original_height = COALESCE(?, original_height)
        WHERE id = ?`,
-      [title?.trim() || null, category || null, description?.trim() || null, imageUrl || null, Number(id)]
+      [
+        title?.trim() || null,
+        category || null,
+        description?.trim() || null,
+        finalThumb || null,
+        finalThumb || null,
+        finalMedium || null,
+        finalOriginal || null,
+        originalDriveFileId || null,
+        thumbnailR2Key || null,
+        mediumR2Key || null,
+        originalFilename || null,
+        originalMimeType || null,
+        originalSize ? Number(originalSize) : null,
+        originalWidth ? Number(originalWidth) : null,
+        originalHeight ? Number(originalHeight) : null,
+        Number(id),
+      ]
     );
 
     const [rows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [Number(id)]);
-    if (rows.length === 0) return res.status(404).json({ error: 'Item katalog tidak ditemukan.' });
-
     const item = rows[0];
+    const fallbackUrl = normalizeDriveUrl(item.image_url);
+    const thumb = item.thumbnail_url || fallbackUrl;
+
     res.json({
       id: String(item.id),
       title: item.title,
       category: item.category,
       description: item.description,
-      imageUrl: normalizeDriveUrl(item.image_url),
+      imageUrl: thumb,
+      thumbnailUrl: thumb,
+      mediumUrl: item.medium_url || thumb,
+      originalDriveUrl: item.original_drive_url || fallbackUrl,
+      originalDriveFileId: item.original_drive_file_id || null,
+      thumbnailR2Key: item.thumbnail_r2_key || null,
+      mediumR2Key: item.medium_r2_key || null,
+      originalFilename: item.original_filename || null,
+      originalWidth: item.original_width || null,
+      originalHeight: item.original_height || null,
+      processingStatus: item.processing_status,
       createdAt: item.created_at,
     });
   } catch (err) {
@@ -614,6 +758,26 @@ app.put('/api/catalog/:id', async (req, res) => {
 app.delete('/api/catalog/:id', async (req, res) => {
   try {
     const { id } = req.params;
+    const [rows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [Number(id)]);
+    if (rows.length > 0) {
+      const item = rows[0];
+      if (item.thumbnail_r2_key) {
+        await deleteFromR2(item.thumbnail_r2_key).catch((err) =>
+          console.warn('Failed to delete thumbnail from R2:', err.message)
+        );
+      }
+      if (item.medium_r2_key) {
+        await deleteFromR2(item.medium_r2_key).catch((err) =>
+          console.warn('Failed to delete medium from R2:', err.message)
+        );
+      }
+      if (item.original_drive_file_id) {
+        await deleteFromGoogleDrive(item.original_drive_file_id).catch((err) =>
+          console.warn('Failed to delete original from Google Drive:', err.message)
+        );
+      }
+    }
+
     await pool.query('DELETE FROM furniture_catalog WHERE id = ?', [Number(id)]);
     res.json({ success: true });
   } catch (err) {
@@ -731,7 +895,8 @@ app.get('/api/catalog/:id/download', async (req, res) => {
     }
 
     const item = rows[0];
-    const imageResult = await getImageBufferFromUrl(item.image_url);
+    const targetDownloadUrl = item.original_drive_url || item.image_url;
+    const imageResult = await getImageBufferFromUrl(targetDownloadUrl);
     if (!imageResult || !imageResult.buffer) {
       return res.status(404).json({ error: 'File gambar tidak dapat ditemukan.' });
     }
@@ -1033,7 +1198,7 @@ app.delete('/api/materials/:id', async (req, res) => {
   }
 });
 
-// --- GOOGLE DRIVE / FILE UPLOADS ---
+// --- HYBRID IMAGE STORAGE (GOOGLE DRIVE + CLOUDFLARE R2) ---
 app.post('/api/upload', upload.array('files', 10), async (req, res) => {
   try {
     const files = req.files || [];
@@ -1045,15 +1210,17 @@ app.post('/api/upload', upload.array('files', 10), async (req, res) => {
       return res.status(400).json({ error: 'Tidak ada file yang diunggah.' });
     }
 
-    const uploadedUrls = [];
+    const results = [];
     for (const file of files) {
-      const url = await uploadToGoogleDrive(file);
-      uploadedUrls.push(url);
+      const result = await uploadHybridImage(file);
+      results.push(result);
     }
 
     res.json({
-      url: uploadedUrls[0],
-      urls: uploadedUrls,
+      url: results[0].thumbnail_url || results[0].url,
+      urls: results.map((r) => r.thumbnail_url || r.url),
+      data: results[0],
+      items: results,
     });
   } catch (err) {
     console.error('Upload error:', err);
@@ -1067,8 +1234,11 @@ app.post('/api/upload/single', upload.single('file'), async (req, res) => {
     if (!req.file) {
       return res.status(400).json({ error: 'Tidak ada file yang diunggah.' });
     }
-    const url = await uploadToGoogleDrive(req.file);
-    res.json({ url });
+    const result = await uploadHybridImage(req.file);
+    res.json({
+      url: result.thumbnail_url || result.url,
+      ...result,
+    });
   } catch (err) {
     console.error('Single upload error:', err);
     res.status(500).json({ error: 'Gagal mengunggah gambar: ' + err.message });

@@ -84,6 +84,7 @@ export default function Gallery() {
                 src={project.src}
                 alt={project.alt}
                 loading="lazy"
+                decoding="async"
                 className={`w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${
                   project.wide ? 'aspect-[16/9]' : 'aspect-[4/3]'
                 }`}

@@ -25,7 +25,34 @@ export interface CatalogItem {
   category: CatalogCategory;
   description: string | null;
   imageUrl: string;
+  thumbnailUrl?: string | null;
+  mediumUrl?: string | null;
+  originalDriveUrl?: string | null;
+  originalDriveFileId?: string | null;
+  thumbnailR2Key?: string | null;
+  mediumR2Key?: string | null;
+  originalFilename?: string | null;
+  originalWidth?: number | null;
+  originalHeight?: number | null;
+  processingStatus?: string | null;
   createdAt: string;
+}
+
+export interface HybridUploadResponse {
+  url: string;
+  id?: string;
+  original_drive_file_id?: string | null;
+  original_drive_url?: string | null;
+  thumbnail_r2_key?: string | null;
+  thumbnail_url?: string | null;
+  medium_r2_key?: string | null;
+  medium_url?: string | null;
+  original_filename?: string | null;
+  original_mime_type?: string | null;
+  original_size?: number | null;
+  original_width?: number | null;
+  original_height?: number | null;
+  processing_status?: string | null;
 }
 
 export interface NewCatalogItemInput {
@@ -74,18 +101,18 @@ export async function createCatalogItem(input: NewCatalogItemInput): Promise<Cat
     throw new Error(validationError);
   }
 
-  // 1. Upload photo to Google Drive API (via backend server)
+  // 1. Upload photo to Hybrid Storage (Google Drive Original + Cloudflare R2 WebP)
   const formData = new FormData();
   formData.append('file', input.file);
 
-  const uploadRes = await apiRequest<{ url: string }>('/upload/single', {
+  const uploadRes = await apiRequest<HybridUploadResponse>('/upload/single', {
     method: 'POST',
     body: formData,
   });
 
-  const imageUrl = uploadRes.url;
+  const imageUrl = uploadRes.thumbnail_url || uploadRes.url;
 
-  // 2. Insert item into MariaDB `furniture_catalog` table
+  // 2. Insert item into MariaDB `furniture_catalog` table with full hybrid metadata
   return await apiRequest<CatalogItem>('/catalog', {
     method: 'POST',
     body: JSON.stringify({
@@ -93,12 +120,25 @@ export async function createCatalogItem(input: NewCatalogItemInput): Promise<Cat
       category: input.category,
       description: input.description.trim() || null,
       imageUrl,
+      thumbnailUrl: uploadRes.thumbnail_url || imageUrl,
+      mediumUrl: uploadRes.medium_url || imageUrl,
+      originalDriveUrl: uploadRes.original_drive_url || imageUrl,
+      originalDriveFileId: uploadRes.original_drive_file_id || null,
+      thumbnailR2Key: uploadRes.thumbnail_r2_key || null,
+      mediumR2Key: uploadRes.medium_r2_key || null,
+      originalFilename: uploadRes.original_filename || input.file.name,
+      originalMimeType: uploadRes.original_mime_type || input.file.type,
+      originalSize: uploadRes.original_size || input.file.size,
+      originalWidth: uploadRes.original_width || null,
+      originalHeight: uploadRes.original_height || null,
+      processingStatus: uploadRes.processing_status || 'completed',
     }),
   });
 }
 
 export async function updateCatalogItem(input: UpdateCatalogItemInput): Promise<CatalogItem> {
   let imageUrl = input.currentImageUrl;
+  let hybridMeta: Partial<HybridUploadResponse> = {};
 
   if (input.file) {
     const validationError = validateCatalogImage(input.file);
@@ -108,11 +148,12 @@ export async function updateCatalogItem(input: UpdateCatalogItemInput): Promise<
     const formData = new FormData();
     formData.append('file', input.file);
 
-    const uploadRes = await apiRequest<{ url: string }>('/upload/single', {
+    const uploadRes = await apiRequest<HybridUploadResponse>('/upload/single', {
       method: 'POST',
       body: formData,
     });
-    imageUrl = uploadRes.url;
+    imageUrl = uploadRes.thumbnail_url || uploadRes.url;
+    hybridMeta = uploadRes;
   }
 
   return await apiRequest<CatalogItem>(`/catalog/${input.id}`, {
@@ -122,6 +163,17 @@ export async function updateCatalogItem(input: UpdateCatalogItemInput): Promise<
       category: input.category,
       description: input.description.trim() || null,
       imageUrl,
+      thumbnailUrl: hybridMeta.thumbnail_url || (input.file ? imageUrl : undefined),
+      mediumUrl: hybridMeta.medium_url || (input.file ? imageUrl : undefined),
+      originalDriveUrl: hybridMeta.original_drive_url || (input.file ? imageUrl : undefined),
+      originalDriveFileId: hybridMeta.original_drive_file_id,
+      thumbnailR2Key: hybridMeta.thumbnail_r2_key,
+      mediumR2Key: hybridMeta.medium_r2_key,
+      originalFilename: hybridMeta.original_filename,
+      originalMimeType: hybridMeta.original_mime_type,
+      originalSize: hybridMeta.original_size,
+      originalWidth: hybridMeta.original_width,
+      originalHeight: hybridMeta.original_height,
     }),
   });
 }
