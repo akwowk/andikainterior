@@ -11,7 +11,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { downloadCatalogItemImage, type CatalogItem } from '@/lib/catalog';
-import { formatImageUrl, getMediumUrl, getOriginalUrl } from '@/lib/imageUrl';
+import { getMediumUrl, getOriginalUrl } from '@/lib/imageUrl';
 
 interface ImageZoomModalProps {
   item: CatalogItem;

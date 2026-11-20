@@ -80,7 +80,7 @@ export default function CustomerDashboard() {
 
   if (!user) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-stone-50 px-6 py-28">
+      <main className="flex min-h-screen items-center justify-center bg-stone-50 px-4 py-28 sm:px-6 lg:px-8">
         <div className="max-w-md rounded-3xl bg-white p-8 text-center shadow-xl border border-stone-200">
           <h2 className="text-xl font-bold text-forest-900">Silakan Masuk Terlebih Dahulu</h2>
           <p className="mt-2 text-sm text-stone-600">
@@ -102,7 +102,7 @@ export default function CustomerDashboard() {
 
   return (
     <main className="min-h-screen bg-stone-50 pb-24 pt-28 md:pb-32 md:pt-36">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Customer Welcome Header */}
         <div className="flex flex-col gap-5 rounded-3xl bg-forest-900 p-6 text-white shadow-xl md:flex-row md:items-center md:justify-between md:p-8">
           <div>

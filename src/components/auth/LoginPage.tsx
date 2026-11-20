@@ -35,7 +35,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-50 px-6 py-28 md:py-36">
+    <main className="flex min-h-screen items-center justify-center bg-stone-50 px-4 py-28 sm:px-6 md:py-36 lg:px-8">
       <div className="w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center">

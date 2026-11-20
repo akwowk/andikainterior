@@ -3,7 +3,7 @@ import { consultationWhatsappUrl } from '@/lib/siteConfig';
 
 export default function FinalCta() {
   return (
-    <section className="bg-stone-50 px-4 sm:px-6 py-20 sm:py-24 md:py-32 lg:px-8 w-full max-w-full overflow-hidden">
+    <section className="w-full max-w-full overflow-hidden bg-stone-50 px-4 py-20 sm:px-6 sm:py-24 lg:px-8 md:py-32">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-forest-900 px-6 py-12 text-center text-white shadow-2xl sm:px-8 md:px-16 md:py-24">
         <div
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-wood-500/20 blur-3xl"

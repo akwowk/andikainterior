@@ -14,7 +14,7 @@ export default function Hero() {
         <div className="animate-fadeUp">
           <span className="inline-flex items-center gap-2 rounded-full border border-forest-200 bg-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-forest-700">
             <span className="h-2 w-2 rounded-full bg-forest-500" aria-hidden="true" />
-            Custom furniture untuk rumah modern
+            Workshop interior custom di Tegal
           </span>
 
           <h1 className="mt-5 text-3xl font-bold leading-[1.18] tracking-tight text-forest-900 sm:text-4xl md:text-5xl lg:text-[3.5rem] break-words">

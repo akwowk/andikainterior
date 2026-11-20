@@ -94,7 +94,7 @@ export default function CatalogPage() {
 
   return (
     <main className="min-h-screen bg-stone-50 pb-20 sm:pb-24 pt-28 sm:pt-32 md:pb-32 md:pt-40 w-full max-w-full overflow-x-hidden">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 w-full max-w-full">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-wood-600">Katalog</p>
