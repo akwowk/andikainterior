@@ -16,14 +16,14 @@ const projects = [
     wide: false,
   },
   {
-    src: 'images/img1.jpg',
+    src: 'images/img1.webp',
     alt: 'backdoor TV',
     category: 'Furnitur Kamar',
     title: 'Backdoor TV',
     wide: false,
   },
   {
-    src: 'images/img3.jpg',
+    src: 'images/img3.webp',
     alt: 'Lemari pakaian kayu bergaya minimalis',
     category: 'Lemari',
     title: 'Lemari Rak Terbuka',
@@ -37,7 +37,7 @@ const projects = [
     wide: false,
   },
   {
-    src: 'images/img2.jpg',
+    src: 'images/img2.webp',
     alt: 'bedroom',
     category: 'Walk-in Closet',
     title: 'Closet Lampu LED',
