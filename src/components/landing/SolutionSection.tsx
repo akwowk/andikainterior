@@ -33,8 +33,14 @@ export default function Solutions() {
     <section id="solusi" className="scroll-mt-20 bg-forest-900 py-20 sm:py-24 text-white md:py-32 w-full max-w-full overflow-hidden">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
+          dark
           eyebrow="Solusi Kami"
-          title={<>Furnitur yang dibuat untuk <span className="text-wood-300">rumah Anda</span></>}
+          title={
+            <>
+              Furnitur yang dibuat untuk{' '}
+              <span className="text-wood-300">rumah Anda</span>
+            </>
+          }
           description="Setiap masalah di atas kami jawab dengan standar kerja yang bisa Anda periksa sendiri."
         />
 
@@ -42,13 +48,13 @@ export default function Solutions() {
           {solutions.map(({ icon: Icon, title, description }) => (
             <article
               key={title}
-              className="rounded-3xl border border-white/10 bg-white/5 p-7 transition-all duration-300 hover:-translate-y-1 hover:bg-white/10"
+              className="flex flex-col rounded-3xl border border-white/10 bg-white/5 p-7 transition-all duration-300 hover:-translate-y-1 hover:bg-white/10"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-wood-500/20 text-wood-200">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </div>
-              <h3 className="mt-6 text-lg font-bold leading-[1.25] text-white">{title}</h3>
-              <p className="mt-3 text-sm leading-[1.5] text-forest-100/90">{description}</p>
+              <h3 className="mt-6 text-lg font-bold leading-snug text-white">{title}</h3>
+              <p className="mt-3 text-sm leading-relaxed text-forest-100/90">{description}</p>
             </article>
           ))}
         </div>

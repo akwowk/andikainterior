@@ -2,9 +2,9 @@ import { ArrowRight, BadgeCheck, Clock, Star } from 'lucide-react';
 import { consultationWhatsappUrl } from '@/lib/siteConfig';
 
 const trustPoints = [
-  { icon: BadgeCheck, label: '500+ proyek selesai' },
+  { icon: BadgeCheck, label: 'Desain personal sesuai keinginan' },
   { icon: Clock, label: 'Tepat waktu sesuai jadwal' },
-  { icon: Star, label: 'Rating pelanggan 4.9/5' },
+  { icon: Star, label: 'Mengutamakan kepuasan pelanggan' },
 ];
 
 export default function Hero() {
@@ -59,7 +59,7 @@ export default function Hero() {
         <div className="relative isolate animate-fadeUp [animation-delay:150ms] max-w-full">
           <div className="absolute -inset-2 sm:-inset-4 -z-10 rounded-[2rem] bg-forest-100" aria-hidden="true" />
           <img
-            src="https://images.pexels.com/photos/7195739/pexels-photo-7195739.jpeg?auto=compress&cs=tinysrgb&h=650&w=940"
+            src="images/img2.jpg"
             alt="Kitchen set kayu minimalis dengan meja makan dan lemari modern"
             className="aspect-[4/5] w-full rounded-2xl sm:rounded-3xl object-cover shadow-2xl sm:aspect-[5/4] lg:aspect-[4/5]"
             loading="eager"

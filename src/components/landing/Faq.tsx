@@ -21,7 +21,7 @@ const faqs = [
   {
     question: 'Bagaimana dengan garansi?',
     answer:
-      'Setiap pekerjaan mendapat garansi konstruksi 1 tahun untuk engsel, rel, dan sambungan. Garansi bahan HPL dan plywood mengikuti ketentuan pabrikan yang akan kami jelaskan secara tertulis.',
+      'Setiap pekerjaan dilengkapi garansi konstruksi yang mencakup engsel, rel, dan sambungan. Garansi bahan HPL dan plywood mengikuti ketentuan pabrikan, yang akan kami sampaikan secara tertulis.',
   },
 ];
 

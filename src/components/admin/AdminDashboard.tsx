@@ -140,7 +140,7 @@ export default function AdminDashboard() {
               <span className="rounded-full bg-forest-800 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-forest-200">
                 Dashboard Admin
               </span>
-              <span className="text-xs text-forest-300">| Masuk sebagai {user?.full_name || 'Admin Arkaya'}</span>
+              <span className="text-xs text-forest-300">| Masuk sebagai {user?.full_name || 'Admin Andika Interior'}</span>
             </div>
             <h1 className="mt-2 text-2xl font-bold md:text-3xl">Manajemen Proyek & Pelanggan</h1>
             <p className="mt-1 text-sm text-forest-200">

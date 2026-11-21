@@ -1,4 +1,4 @@
-import { Instagram, Mail, MapPin, MessageCircle, Trees } from 'lucide-react';
+import { Instagram, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { buildWhatsappUrl, navLinks, siteConfig } from '@/lib/siteConfig';
 
 function TikTokIcon({ className }: { className?: string }) {
@@ -16,9 +16,11 @@ export default function Footer() {
         <div className="grid gap-12 border-b border-stone-200 pb-14 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
             <a href="#top" className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-forest-700 text-white">
-                <Trees className="h-5 w-5" aria-hidden="true" />
-              </span>
+              <img
+                src="/images/logo.jpg"
+                alt="Andika Interior"
+                className="h-10 w-10 rounded-xl object-cover shadow"
+              />
               <span className="text-lg font-bold tracking-tight text-forest-900">{siteConfig.name}</span>
             </a>
             <p className="mt-5 max-w-xs text-sm leading-[1.5] text-stone-600">

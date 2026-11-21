@@ -21,7 +21,7 @@ export default function FinalCta() {
           </span>
 
           <h2 className="mx-auto mt-8 max-w-3xl text-3xl font-bold leading-[1.2] md:text-5xl">
-            Gratis survey dan desain untuk 10 klien pertama bulan ini
+            Gratis survei untuk area Tegal, Brebes, dan Pekalongan. Tanpa biaya, mulai dari konsultasi!
           </h2>
           <p className="mx-auto mt-6 max-w-2xl text-base leading-[1.5] text-forest-100/90 md:text-lg">
             Rumah impian Anda tidak perlu menunggu. Konsultasikan kebutuhan ruang dan budget Anda sekarang, lalu kami

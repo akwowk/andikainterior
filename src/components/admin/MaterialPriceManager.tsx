@@ -446,7 +446,7 @@ export default function MaterialPriceManager() {
             <span>
               Menampilkan <strong>{filteredMaterials.length}</strong> dari <strong>{materials.length}</strong> harga barang
             </span>
-            <span className="text-stone-400 text-[11px]">Khusus Akses Administrator Arkaya</span>
+            <span className="text-stone-400 text-[11px]">Khusus Akses Administrator Andika</span>
           </div>
         </div>
       )}

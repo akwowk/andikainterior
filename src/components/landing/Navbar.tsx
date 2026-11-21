@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Layers, LogIn, LogOut, Menu, ShieldCheck, Trees, X } from 'lucide-react';
+import { Layers, LogIn, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { consultationWhatsappUrl, navLinks, siteConfig } from '@/lib/siteConfig';
 
@@ -25,9 +25,11 @@ export default function Navbar() {
     >
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-2 sm:gap-2.5">
-          <span className="flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-forest-700 text-white shadow">
-            <Trees className="h-5 w-5" aria-hidden="true" />
-          </span>
+          <img
+            src="/images/logo.jpg"
+            alt="Andika Interior"
+            className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover shadow"
+          />
           <span className="text-base sm:text-lg font-bold tracking-tight text-forest-900 truncate max-w-[200px] sm:max-w-none">
             {siteConfig.name}
           </span>

@@ -14,7 +14,7 @@ const inputClass =
 export default function CreateCustomerModal({ onClose, onCreated }: CreateCustomerModalProps) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('arkaya123');
+  const [password, setPassword] = useState('andika123');
   const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');

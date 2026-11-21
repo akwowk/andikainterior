@@ -11,7 +11,7 @@ const testimonials = [
   },
   {
     quote:
-      'Rumah kami kecil, tapi lemari dari Arkaya terasa pas di setiap sudut. Surveynya detail, gambar desain membantu kami membayangkan hasil akhirnya.',
+      'Rumah kami kecil, tapi lemari dari Andika terasa pas di setiap sudut. Surveynya detail, gambar desain membantu kami membayangkan hasil akhirnya.',
     name: 'Dimas Pratama',
     role: 'Pasangan muda, Pekalongan',
     initials: 'DP',

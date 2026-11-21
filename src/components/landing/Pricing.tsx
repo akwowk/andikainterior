@@ -56,7 +56,7 @@ export default function Pricing() {
             Paket & Harga
           </p>
 
-          <h2 className="mt-4 text-3xl font-bold leading-[1.2] text-forest-900 md:text-4xl lg:text-[2.75rem]">
+          <h2 className="mt-4 text-3xl font-bold leading-tight text-forest-900 md:text-4xl md:leading-[1.25] lg:text-[2.75rem] lg:leading-[1.2]">
             Harga yang jelas untuk setiap kebutuhan
           </h2>
 

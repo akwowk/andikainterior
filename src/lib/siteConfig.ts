@@ -5,7 +5,7 @@ export const siteConfig = {
   whatsappNumber: '6285939494524',
   email: 'admin@andikainterior.my.id',
   instagramUrl: 'https://instagram.com/interiors_furniture_multiplek',
-  tiktokUrl: 'https://tiktok.com/@arkayafurniture',
+  tiktokUrl: 'https://tiktok.com/@muhammadsodikin9211',
 };
 
 export const navLinks = [

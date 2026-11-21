@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Lock, LogIn, Mail, ShieldAlert, Trees } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Mail, ShieldAlert } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { siteConfig } from '@/lib/siteConfig';
 
@@ -40,9 +40,11 @@ export default function LoginPage() {
         {/* Brand Header */}
         <div className="text-center">
           <a href="#top" className="inline-flex items-center gap-2.5">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest-700 text-white shadow-md">
-              <Trees className="h-6 w-6" aria-hidden="true" />
-            </span>
+            <img
+              src="/images/logo.jpg"
+              alt="Andika Interior"
+              className="h-12 w-12 rounded-2xl object-cover shadow-md"
+            />
             <span className="text-2xl font-bold tracking-tight text-forest-900">{siteConfig.name}</span>
           </a>
           <h1 className="mt-6 text-2xl font-bold tracking-tight text-forest-900 md:text-3xl">

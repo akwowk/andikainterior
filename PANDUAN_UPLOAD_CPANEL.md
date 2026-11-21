@@ -1,4 +1,4 @@
-# Panduan Deploy Arkaya Furniture ke Hosting cPanel
+# Panduan Deploy Andika Interior ke Hosting cPanel
 
 Proyek ini sudah dikonfigurasi menjadi **Dual-Mode**:
 1. **Mode Lokal (Develop)**: Tetap berjalan normal untuk pengembangan dan update mendatang (`npm run dev`).
@@ -65,7 +65,7 @@ GOOGLE_DRIVE_FOLDER_ID=1T0nyGJNu-q6wT_JM_H7ZGfubJInDD-aI
 2. Klik tombol **Create Application**:
    - **Node.js version**: Pilih versi **18.x**, **20.x**, atau **22.x**.
    - **Application mode**: Pilih **Production**.
-   - **Application root**: Isi nama folder lokasi upload (misalnya `public_html` atau `arkaya`).
+   - **Application root**: Isi nama folder lokasi upload (misalnya `public_html` atau `andika`).
    - **Application URL**: Pilih domain/subdomain Anda.
    - **Application startup file**: Ketik `app.js`.
 3. Klik tombol **Create** di kanan atas.

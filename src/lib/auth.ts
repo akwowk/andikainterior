@@ -1,10 +1,10 @@
 import { apiRequest } from '@/lib/api';
 import type { NewCustomerInput, UserProfile } from '@/types/auth';
 
-export const DEFAULT_ADMIN_EMAIL = 'admin@arkayafurniture.com';
+export const DEFAULT_ADMIN_EMAIL = 'admin@andikainterior.my.id';
 export const DEFAULT_ADMIN_PASSWORD = 'admin123';
 
-const LOCAL_SESSION_KEY = 'arkaya_active_profile';
+const LOCAL_SESSION_KEY = 'andika_active_profile';
 
 function getStoredActiveProfile(): UserProfile | null {
   try {

@@ -98,7 +98,7 @@ export default function CatalogPage() {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-wood-600">Katalog</p>
-            <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold leading-[1.2] text-forest-900 md:text-4xl lg:text-[2.75rem] break-words">
+            <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold leading-tight text-forest-900 md:text-4xl md:leading-[1.25] lg:text-[2.75rem] lg:leading-[1.2] break-words">
               Inspirasi furnitur untuk setiap ruang
             </h1>
             <p className="mt-3 sm:mt-5 text-sm leading-[1.6] text-stone-600 sm:text-base md:text-lg">
