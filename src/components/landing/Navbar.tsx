@@ -26,7 +26,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <a href="#top" className="flex items-center gap-2 sm:gap-2.5">
           <img
-            src="/images/logo.jpg"
+            src="/images/logo.webp"
             alt="Andika Interior"
             className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover shadow"
           />

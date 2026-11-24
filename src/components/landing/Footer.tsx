@@ -17,7 +17,7 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <a href="#top" className="flex items-center gap-2.5">
               <img
-                src="/images/logo.jpg"
+                src="/images/logo.webp"
                 alt="Andika Interior"
                 className="h-10 w-10 rounded-xl object-cover shadow"
               />

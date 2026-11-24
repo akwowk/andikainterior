@@ -41,7 +41,7 @@ export default function LoginPage() {
         <div className="text-center">
           <a href="#top" className="inline-flex items-center gap-2.5">
             <img
-              src="/images/logo.jpg"
+              src="/images/logo.webp"
               alt="Andika Interior"
               className="h-12 w-12 rounded-2xl object-cover shadow-md"
             />
