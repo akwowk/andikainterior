@@ -3,7 +3,7 @@ export const siteConfig = {
   city: 'Tegal, Jawa Tengah',
   address: 'Jl. H. Mansyur, Pekauman Kulon, Kecamatan Dukuhturi, Kabupeten Tegal, Jawa tengah, 52192',
   whatsappNumber: '6285939494524',
-  email: 'admin@andikainterior.my.id',
+  email: 'admin@andikainterior.com',
   instagramUrl: 'https://instagram.com/interiors_furniture_multiplek',
   tiktokUrl: 'https://tiktok.com/@muhammadsodikin9211',
 };
