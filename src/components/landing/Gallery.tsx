@@ -2,7 +2,7 @@ import SectionHeading from '@/components/landing/SectionHeading';
 
 const projects = [
   {
-    src: 'https://images.pexels.com/photos/6908565/pexels-photo-6908565.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    src: 'images/img4.webp',
     alt: 'Kitchen set kayu dengan aksen modern',
     category: 'Kitchen Set',
     title: 'Dapur Minimalis Aksen Kayu',
