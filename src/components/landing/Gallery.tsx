@@ -58,7 +58,7 @@ export default function Gallery() {
           />
           <div className="flex flex-wrap shrink-0 items-center gap-4 sm:gap-6">
             <a
-              href="#/katalog"
+              href="/katalog/"
               className="text-sm font-semibold text-forest-700 transition-colors hover:text-forest-900"
             >
               Buka katalog lengkap

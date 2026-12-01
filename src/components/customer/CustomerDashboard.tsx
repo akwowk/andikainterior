@@ -87,7 +87,7 @@ export default function CustomerDashboard() {
             Masuk ke akun Anda untuk melihat progress pengerjaan furnitur.
           </p>
           <a
-            href="#/login"
+            href="/login/"
             className="mt-6 inline-flex rounded-full bg-forest-700 px-6 py-3 text-sm font-semibold text-white hover:bg-forest-800"
           >
             Masuk ke Portal

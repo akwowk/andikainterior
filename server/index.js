@@ -5,6 +5,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
+import { publicPages, siteOrigin } from '../seo.config.js';
 
 // Load .env from project root with absolute path before anything else
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -36,7 +37,7 @@ const uploadsDir = path.resolve(__dirname, '..', 'uploads');
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
-app.use('/uploads', express.static(uploadsDir));
+app.use('/uploads', express.static(uploadsDir, { index: false, redirect: false }));
 
 // Google Drive Image Stream Proxy Endpoint
 app.get('/api/drive-image/:fileId', async (req, res) => {
@@ -1245,23 +1246,38 @@ app.post('/api/upload/single', upload.single('file'), async (req, res) => {
   }
 });
 
-// --- SERVE STATIC FRONTEND IN PRODUCTION (CPANEL / HOSTING) ---
+// Keep unmatched API requests out of the frontend.
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Endpoint API tidak ditemukan.' });
+});
+
 const distDir = path.resolve(__dirname, '..', 'dist');
 if (fs.existsSync(distDir)) {
-  console.log('[Frontend] Production dist folder found. Serving static assets.');
-  app.use(express.static(distDir));
-
-  // SPA fallback for all client-side routes (compatible with Express 4 and Express 5)
+  console.log('[Frontend] Serving production build.');
   app.use((req, res, next) => {
-    if (req.method !== 'GET') return next();
-    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
-      return next();
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+
+    const route = req.path.replace(/\/index\.html$/, '/').replace(/\/*$/, '/');
+    if (!Object.hasOwn(publicPages, route)) return next();
+
+    // Apache handles HTTPS at the edge. Only known aliases use an absolute redirect.
+    const isHostAlias = /^(www\.andikainterior\.com|(www\.)?andikainterior\.my\.id)$/i.test(req.hostname);
+    if (isHostAlias || req.path !== route) {
+      const query = req.originalUrl.slice(req.path.length);
+      return res.redirect(301, (isHostAlias ? siteOrigin : '') + route + query);
     }
-    const indexPath = path.join(distDir, 'index.html');
-    if (fs.existsSync(indexPath)) {
-      return res.sendFile(indexPath);
-    }
-    next();
+    return res.sendFile(path.join(distDir, route, 'index.html'));
+  });
+
+  app.get(/^\/(login|admin|customer)(?:\/(?:index\.html)?)?$/, (req, res) => {
+    res.set('X-Robots-Tag', 'noindex');
+    res.sendFile(path.join(distDir, req.params[0], 'index.html'));
+  });
+
+  app.use('/assets', express.static(path.join(distDir, 'assets'), { index: false, redirect: false }));
+  app.use('/images', express.static(path.join(distDir, 'images'), { index: false, redirect: false }));
+  app.get(/^\/(robots\.txt|sitemap\.xml)$/, (req, res) => {
+    res.sendFile(path.join(distDir, req.params[0]));
   });
 }
 

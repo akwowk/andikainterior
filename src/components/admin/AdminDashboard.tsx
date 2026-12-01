@@ -120,7 +120,7 @@ export default function AdminDashboard() {
             Halaman ini hanya dapat diakses oleh Administrator Andika Interior.
           </p>
           <a
-            href="#/login"
+            href="/login/"
             className="mt-6 inline-flex rounded-full bg-forest-700 px-6 py-3 text-sm font-semibold text-white hover:bg-forest-800"
           >
             Masuk sebagai Admin
@@ -261,7 +261,7 @@ export default function AdminDashboard() {
           </div>
 
           <a
-            href="#/katalog"
+            href="/katalog/"
             className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-wood-600 hover:text-wood-700 pb-2 sm:pb-0"
           >
             Buka Katalog Furnitur →

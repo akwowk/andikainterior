@@ -13,26 +13,23 @@ import CatalogPage from '@/components/catalog/CatalogPage';
 import LoginPage from '@/components/auth/LoginPage';
 import AdminDashboard from '@/components/admin/AdminDashboard';
 import CustomerDashboard from '@/components/customer/CustomerDashboard';
-import { useHashRoute } from '@/hooks/useHashRoute';
+import AboutPage from '@/components/landing/AboutPage';
+import ContactPage from '@/components/landing/ContactPage';
 
-function App() {
-  const route = useHashRoute();
+function App({ pathname }: { pathname: string }) {
+  const currentPath = pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+  const route = currentPath.split('/')[1];
 
   useEffect(() => {
-    if (route === 'catalog' || route === 'login' || route === 'admin' || route === 'customer') {
-      window.scrollTo({ top: 0 });
-      return;
-    }
+    if (route) return;
     const target = window.location.hash.slice(1);
-    if (target && !target.startsWith('/')) {
-      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
-    }
+    if (target) document.getElementById(target)?.scrollIntoView();
   }, [route]);
 
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white">
-      <Navbar />
-      {route === 'catalog' ? (
+      <Navbar currentPath={currentPath} />
+      {route === 'katalog' ? (
         <CatalogPage />
       ) : route === 'login' ? (
         <LoginPage />
@@ -40,6 +37,10 @@ function App() {
         <AdminDashboard />
       ) : route === 'customer' ? (
         <CustomerDashboard />
+      ) : route === 'about' ? (
+        <AboutPage />
+      ) : route === 'contact' ? (
+        <ContactPage />
       ) : (
         <main>
           <Hero />

@@ -65,7 +65,7 @@ export default function CreateCustomerModal({ onClose, onCreated }: CreateCustom
     if (!createdCustomer) return;
     const phoneClean = (createdCustomer.profile.phone || '').replace(/[^0-9]/g, '');
     const waNumber = phoneClean.startsWith('0') ? '62' + phoneClean.slice(1) : phoneClean;
-    const loginUrl = window.location.origin + window.location.pathname + '#/login';
+    const loginUrl = new URL('/login/', window.location.origin).href;
     const message = `Halo Bapak/Ibu ${createdCustomer.profile.full_name},
 Akun portal pemantauan progress furnitur Anda di Andika Interior telah aktif!
 

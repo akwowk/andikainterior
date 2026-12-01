@@ -1,7 +1,7 @@
 export const siteConfig = {
   name: 'Andika Interior',
   city: 'Tegal, Jawa Tengah',
-  address: 'Jl. H. Mansyur, Pekauman Kulon, Kecamatan Dukuhturi, Kabupeten Tegal, Jawa tengah, 52192',
+  address: 'Jl. H. Mansyur, Pekauman Kulon, Kecamatan Dukuhturi, Kabupaten Tegal, Jawa Tengah, 52192',
   whatsappNumber: '6285939494524',
   email: 'admin@andikainterior.com',
   instagramUrl: 'https://instagram.com/interiors_furniture_multiplek',
@@ -9,11 +9,10 @@ export const siteConfig = {
 };
 
 export const navLinks = [
-  { label: 'Solusi', href: '#solusi' },
-  { label: 'Portofolio', href: '#portofolio' },
-  { label: 'Katalog', href: '#/katalog' },
-  { label: 'Harga', href: '#harga' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Beranda', href: '/' },
+  { label: 'Katalog', href: '/katalog/' },
+  { label: 'Tentang', href: '/about/' },
+  { label: 'Kontak', href: '/contact/' },
 ];
 
 export function buildWhatsappUrl(message: string) {

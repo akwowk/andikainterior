@@ -5,10 +5,15 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Opsional: Redirect ke HTTPS jika SSL sudah aktif di cPanel
-  RewriteCond %{HTTPS} off
-  RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Alias domain produksi dan domain lama memakai tujuan tetap.
+  RewriteCond %{HTTP_HOST} ^(www\.andikainterior\.com|(www\.)?andikainterior\.my\.id)(:[0-9]+)?$ [NC]
+  RewriteRule ^ https://andikainterior.com%{REQUEST_URI} [R=301,L]
+
+  # Apache menangani HTTPS sebelum permintaan diteruskan ke Passenger.
+  RewriteCond %{HTTP_HOST} ^andikainterior\.com(:[0-9]+)?$ [NC]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+  RewriteRule ^ https://andikainterior.com%{REQUEST_URI} [R=301,L]
 </IfModule>
 
 # Gzip / Brotli Compression untuk performa cepat di hosting

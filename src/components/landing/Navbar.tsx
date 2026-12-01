@@ -3,7 +3,7 @@ import { Layers, LogIn, LogOut, Menu, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { consultationWhatsappUrl, navLinks, siteConfig } from '@/lib/siteConfig';
 
-export default function Navbar() {
+export default function Navbar({ currentPath }: { currentPath: string }) {
   const { user, isAdmin, isCustomer, logout } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -24,7 +24,7 @@ export default function Navbar() {
       }`}
     >
       <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <a href="#top" className="flex items-center gap-2 sm:gap-2.5">
+        <a href="/" className="flex items-center gap-2 sm:gap-2.5">
           <img
             src="/images/logo.webp"
             alt="Andika Interior"
@@ -40,7 +40,8 @@ export default function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-semibold text-stone-600 transition-colors hover:text-forest-700"
+              aria-current={currentPath === link.href ? 'page' : undefined}
+              className="text-sm font-semibold text-stone-600 transition-colors hover:text-forest-700 aria-[current=page]:text-forest-800 aria-[current=page]:underline aria-[current=page]:underline-offset-4"
             >
               {link.label}
             </a>
@@ -52,7 +53,7 @@ export default function Navbar() {
             <div className="hidden items-center gap-2 md:flex">
               {isAdmin && (
                 <a
-                  href="#/admin"
+                  href="/admin/"
                   className="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-forest-800"
                 >
                   <ShieldCheck className="h-4 w-4" />
@@ -61,7 +62,7 @@ export default function Navbar() {
               )}
               {isCustomer && (
                 <a
-                  href="#/customer"
+                  href="/customer/"
                   className="inline-flex items-center gap-1.5 rounded-full bg-forest-700 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-forest-800"
                 >
                   <Layers className="h-4 w-4" />
@@ -79,7 +80,7 @@ export default function Navbar() {
             </div>
           ) : (
             <a
-              href="#/login"
+              href="/login/"
               className="hidden items-center gap-1.5 rounded-full border border-forest-600/30 bg-forest-50/50 px-4 py-2 text-xs font-bold text-forest-900 transition hover:bg-forest-100 md:inline-flex"
             >
               <LogIn className="h-3.5 w-3.5 text-forest-700" />
@@ -115,8 +116,9 @@ export default function Navbar() {
               <a
                 key={link.href}
                 href={link.href}
+                aria-current={currentPath === link.href ? 'page' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className="border-b border-stone-100 py-3.5 text-base font-semibold text-forest-900"
+                className="border-b border-stone-100 py-3.5 text-base font-semibold text-forest-900 aria-[current=page]:underline aria-[current=page]:underline-offset-4"
               >
                 {link.label}
               </a>
@@ -129,7 +131,7 @@ export default function Navbar() {
                 </p>
                 {isAdmin && (
                   <a
-                    href="#/admin"
+                    href="/admin/"
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-2 font-bold text-forest-800"
                   >
@@ -138,7 +140,7 @@ export default function Navbar() {
                 )}
                 {isCustomer && (
                   <a
-                    href="#/customer"
+                    href="/customer/"
                     onClick={() => setMenuOpen(false)}
                     className="flex items-center gap-2 font-bold text-forest-800"
                   >
@@ -158,7 +160,7 @@ export default function Navbar() {
               </div>
             ) : (
               <a
-                href="#/login"
+                href="/login/"
                 onClick={() => setMenuOpen(false)}
                 className="border-b border-stone-100 py-3.5 text-base font-semibold text-forest-900 flex items-center gap-2"
               >

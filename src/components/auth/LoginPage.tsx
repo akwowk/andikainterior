@@ -23,9 +23,9 @@ export default function LoginPage() {
     try {
       const profile = await login(email, password);
       if (profile.role === 'admin') {
-        window.location.hash = '#/admin';
+        window.location.assign('/admin/');
       } else {
-        window.location.hash = '#/customer';
+        window.location.assign('/customer/');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login gagal. Periksa email dan password Anda.');
@@ -39,7 +39,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center">
-          <a href="#top" className="inline-flex items-center gap-2.5">
+          <a href="/" className="inline-flex items-center gap-2.5">
             <img
               src="/images/logo.webp"
               alt="Andika Interior"
@@ -131,7 +131,7 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-6 text-center">
-          <a href="#top" className="text-xs font-semibold text-stone-500 hover:text-forest-700">
+          <a href="/" className="text-xs font-semibold text-stone-500 hover:text-forest-700">
             ← Kembali ke Beranda
           </a>
         </div>

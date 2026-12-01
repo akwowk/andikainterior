@@ -1,6 +1,14 @@
 import { Instagram, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { buildWhatsappUrl, navLinks, siteConfig } from '@/lib/siteConfig';
 
+const footerLinks = [
+  ...navLinks,
+  { label: 'Solusi', href: '/#solusi' },
+  { label: 'Portofolio', href: '/#portofolio' },
+  { label: 'Harga', href: '/#harga' },
+  { label: 'FAQ', href: '/#faq' },
+];
+
 function TikTokIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -15,7 +23,7 @@ export default function Footer() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 border-b border-stone-200 pb-14 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-1">
-            <a href="#top" className="flex items-center gap-2.5">
+            <a href="/" className="flex items-center gap-2.5">
               <img
                 src="/images/logo.webp"
                 alt="Andika Interior"
@@ -52,7 +60,7 @@ export default function Footer() {
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-forest-900">Navigasi</h3>
             <ul className="mt-5 flex flex-col gap-3">
-              {navLinks.map((link) => (
+              {footerLinks.map((link) => (
                 <li key={link.href}>
                   <a href={link.href} className="text-sm text-stone-600 transition-colors hover:text-forest-700">
                     {link.label}
@@ -60,7 +68,7 @@ export default function Footer() {
                 </li>
               ))}
               <li>
-                <a href="#/login" className="text-sm font-semibold text-wood-600 transition-colors hover:text-wood-700">
+                <a href="/login/" className="text-sm font-semibold text-wood-600 transition-colors hover:text-wood-700">
                   Portal Proyek / Login
                 </a>
               </li>
