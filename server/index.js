@@ -3,6 +3,7 @@ import cors from 'cors';
 import multer from 'multer';
 import path from 'node:path';
 import fs from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { publicPages, siteOrigin } from '../seo.config.js';
@@ -535,37 +536,38 @@ app.delete('/api/projects/:projectId/updates/:updateId', async (req, res) => {
 });
 
 // --- CATALOG ---
-app.get('/api/catalog', async (req, res) => {
-  try {
-    const [rows] = await pool.query('SELECT * FROM furniture_catalog ORDER BY created_at DESC');
-    const formatted = rows.map((item) => {
-      const fallbackUrl = normalizeDriveUrl(item.image_url);
-      const thumb = item.thumbnail_url || fallbackUrl;
-      const medium = item.medium_url || thumb;
-      const original = item.original_drive_url || fallbackUrl;
+function formatPublicCatalogItem(item) {
+  const fallbackUrl = normalizeDriveUrl(item.image_url);
+  const thumb = item.thumbnail_url || fallbackUrl;
+  return {
+    id: String(item.id),
+    title: item.title,
+    category: item.category,
+    description: item.description,
+    imageUrl: thumb,
+    thumbnailUrl: thumb,
+    mediumUrl: item.medium_url || thumb,
+    originalWidth: item.original_width ? Number(item.original_width) : null,
+    originalHeight: item.original_height ? Number(item.original_height) : null,
+    createdAt: item.created_at,
+  };
+}
 
-      return {
-        id: String(item.id),
-        title: item.title,
-        category: item.category,
-        description: item.description,
-        imageUrl: thumb,
-        thumbnailUrl: thumb,
-        mediumUrl: medium,
-        originalDriveUrl: original,
-        originalDriveFileId: item.original_drive_file_id || null,
-        thumbnailR2Key: item.thumbnail_r2_key || null,
-        mediumR2Key: item.medium_r2_key || null,
-        originalFilename: item.original_filename || null,
-        originalMimeType: item.original_mime_type || null,
-        originalSize: item.original_size ? Number(item.original_size) : null,
-        originalWidth: item.original_width ? Number(item.original_width) : null,
-        originalHeight: item.original_height ? Number(item.original_height) : null,
-        processingStatus: item.processing_status || 'completed',
-        createdAt: item.created_at,
-      };
-    });
-    res.json(formatted);
+app.get('/api/catalog', async (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const [rows] = await pool.query('SELECT * FROM furniture_catalog ORDER BY created_at DESC, id DESC');
+    res.json(rows.map((item) => ({
+      ...formatPublicCatalogItem(item),
+      originalDriveUrl: item.original_drive_url || normalizeDriveUrl(item.image_url),
+      originalDriveFileId: item.original_drive_file_id || null,
+      thumbnailR2Key: item.thumbnail_r2_key || null,
+      mediumR2Key: item.medium_r2_key || null,
+      originalFilename: item.original_filename || null,
+      originalMimeType: item.original_mime_type || null,
+      originalSize: item.original_size ? Number(item.original_size) : null,
+      processingStatus: item.processing_status || 'completed',
+    })));
   } catch (err) {
     console.error('Get catalog error:', err);
     res.status(500).json({ error: 'Gagal memuat katalog.' });
@@ -1251,6 +1253,29 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Endpoint API tidak ditemukan.' });
 });
 
+async function renderCatalog(res) {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const [{ renderDocument, CATALOG_PAGE_SIZE }, template] = await Promise.all([
+      import('../dist/server/prerender.js'),
+      readFile(path.join(distDir, 'server', 'catalog.html'), 'utf8'),
+    ]);
+    const [rows] = await pool.execute(
+      `SELECT id, title, category, description, image_url, thumbnail_url, medium_url,
+              original_width, original_height, created_at
+       FROM furniture_catalog
+       ORDER BY created_at DESC, id DESC
+       LIMIT ?`,
+      [CATALOG_PAGE_SIZE],
+    );
+    return res.type('html').send(renderDocument(template, '/katalog/', rows.map(formatPublicCatalogItem)));
+  } catch (err) {
+    console.error('Render catalog error:', err);
+    // Serve the existing interactive shell while a temporary backend failure is retried.
+    return res.status(503).set('Retry-After', '60').sendFile(path.join(distDir, 'katalog', 'index.html'));
+  }
+}
+
 const distDir = path.resolve(__dirname, '..', 'dist');
 if (fs.existsSync(distDir)) {
   console.log('[Frontend] Serving production build.');
@@ -1266,6 +1291,7 @@ if (fs.existsSync(distDir)) {
       const query = req.originalUrl.slice(req.path.length);
       return res.redirect(301, (isHostAlias ? siteOrigin : '') + route + query);
     }
+    if (route === '/katalog/') return renderCatalog(res);
     return res.sendFile(path.join(distDir, route, 'index.html'));
   });
 

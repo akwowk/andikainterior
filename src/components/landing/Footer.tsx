@@ -26,7 +26,10 @@ export default function Footer() {
             <a href="/" className="flex items-center gap-2.5">
               <img
                 src="/images/logo.webp"
-                alt="Andika Interior"
+                alt=""
+                width={500}
+                height={500}
+                loading="lazy"
                 className="h-10 w-10 rounded-xl object-cover shadow"
               />
               <span className="text-lg font-bold tracking-tight text-forest-900">{siteConfig.name}</span>
@@ -58,7 +61,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-forest-900">Navigasi</h3>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-forest-900">Navigasi</h2>
             <ul className="mt-5 flex flex-col gap-3">
               {footerLinks.map((link) => (
                 <li key={link.href}>
@@ -76,7 +79,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-forest-900">Workshop</h3>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-forest-900">Workshop</h2>
             <p className="mt-5 flex gap-3 text-sm leading-[1.5] text-stone-600">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-wood-600" aria-hidden="true" />
               <span>
@@ -87,7 +90,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-sm font-bold uppercase tracking-wider text-forest-900">Kontak</h3>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-forest-900">Kontak</h2>
             <ul className="mt-5 flex flex-col gap-4">
               <li>
                 <a

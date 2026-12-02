@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'vite';
@@ -22,17 +22,19 @@ try {
       rollupOptions: { input: resolve('src/prerender.tsx') },
     },
   });
-  const { renderPage } = await import(pathToFileURL(resolve(tempDir, 'prerender.js')).href);
+  const renderer = resolve(tempDir, 'prerender.js');
+  const { renderDocument } = await import(pathToFileURL(renderer).href);
+  const runtime = resolve(dist, 'server');
+  await mkdir(runtime, { recursive: true });
+  await copyFile(renderer, resolve(runtime, 'prerender.js'));
 
   for (const route of routes) {
     const file = resolve(dist, `.${route}index.html`);
     const template = await readFile(file, 'utf8');
-    const root = /(<div id="root"[^>]*>)<\/div>/;
-    if (!root.test(template)) {
-      throw new Error(`Missing prerender root for ${route}`);
+    if (route === '/katalog/') {
+      await writeFile(resolve(runtime, 'catalog.html'), template);
     }
-    const markup = renderPage(route);
-    await writeFile(file, template.replace(root, (_, openingTag) => `${openingTag}${markup}</div>`));
+    await writeFile(file, renderDocument(template, route));
     console.log(`Prerendered ${route}`);
   }
 } finally {

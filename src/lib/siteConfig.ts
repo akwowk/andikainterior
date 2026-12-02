@@ -1,6 +1,8 @@
 export const siteConfig = {
   name: 'Andika Interior',
   city: 'Tegal, Jawa Tengah',
+  serviceArea: 'Tegal, Brebes, Pemalang, dan sekitarnya',
+  workshopHours: 'Senin–Sabtu, 08.00–17.00 WIB',
   address: 'Jl. H. Mansyur, Pekauman Kulon, Kecamatan Dukuhturi, Kabupaten Tegal, Jawa Tengah, 52192',
   whatsappNumber: '6285939494524',
   email: 'admin@andikainterior.com',
@@ -20,5 +22,5 @@ export function buildWhatsappUrl(message: string) {
 }
 
 export const consultationWhatsappUrl = buildWhatsappUrl(
-  'Halo Andika Interior, saya ingin konsultasi & survey gratis.'
+  'Halo Andika Interior, saya ingin konsultasi dan menjadwalkan survei gratis untuk furnitur custom.'
 );

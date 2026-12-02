@@ -10,7 +10,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { downloadCatalogItemImage, type CatalogItem } from '@/lib/catalog';
+import { catalogImageAlt, downloadCatalogItemImage, type CatalogItem } from '@/lib/catalog';
 import { getMediumUrl, getOriginalUrl } from '@/lib/imageUrl';
 
 interface ImageZoomModalProps {
@@ -282,7 +282,7 @@ export default function ImageZoomModal({ item, onClose }: ImageZoomModalProps) {
         >
           <img
             src={scale > 1.5 ? getOriginalUrl(item) : getMediumUrl(item)}
-            alt={item.title}
+            alt={catalogImageAlt(item)}
             draggable={false}
             decoding="async"
             onDoubleClick={handleDoubleClick}

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { CatalogItem } from '@/lib/catalog';
 import Navbar from '@/components/landing/Navbar';
 import Hero from '@/components/landing/Hero';
 import ProblemSection from '@/components/landing/ProblemSection';
@@ -16,7 +17,7 @@ import CustomerDashboard from '@/components/customer/CustomerDashboard';
 import AboutPage from '@/components/landing/AboutPage';
 import ContactPage from '@/components/landing/ContactPage';
 
-function App({ pathname }: { pathname: string }) {
+function App({ pathname, initialCatalog }: { pathname: string; initialCatalog?: CatalogItem[] }) {
   const currentPath = pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
   const route = currentPath.split('/')[1];
 
@@ -30,7 +31,7 @@ function App({ pathname }: { pathname: string }) {
     <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white">
       <Navbar currentPath={currentPath} />
       {route === 'katalog' ? (
-        <CatalogPage />
+        <CatalogPage initialItems={initialCatalog} />
       ) : route === 'login' ? (
         <LoginPage />
       ) : route === 'admin' ? (

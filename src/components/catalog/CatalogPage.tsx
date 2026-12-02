@@ -14,7 +14,7 @@ import {
   type CatalogItem,
   type CategoryItem,
 } from '@/lib/catalog';
-import { buildWhatsappUrl, siteConfig } from '@/lib/siteConfig';
+import { buildWhatsappUrl } from '@/lib/siteConfig';
 
 function matchesQuery(item: CatalogItem, query: string) {
   if (!query) return true;
@@ -22,9 +22,9 @@ function matchesQuery(item: CatalogItem, query: string) {
   return haystack.includes(query);
 }
 
-export default function CatalogPage() {
+export default function CatalogPage({ initialItems }: { initialItems?: CatalogItem[] }) {
   const { isAdmin } = useAuth();
-  const { items, status, reload, addItem, updateItem, removeItem } = useCatalogItems();
+  const { items, status, reload, addItem, updateItem, removeItem } = useCatalogItems(initialItems);
 
   // Dynamic Categories state
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -99,11 +99,11 @@ export default function CatalogPage() {
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-wood-600">Katalog</p>
             <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold leading-tight text-forest-900 md:text-4xl md:leading-[1.25] lg:text-[2.75rem] lg:leading-[1.2] break-words">
-              Inspirasi furnitur untuk setiap ruang
+              Katalog Kitchen Set &amp; Furnitur Custom
             </h1>
             <p className="mt-3 sm:mt-5 text-sm leading-[1.6] text-stone-600 sm:text-base md:text-lg">
-              Jelajahi contoh kitchen set, lemari, dan furnitur yang sudah kami kerjakan. Cari berdasarkan kata kunci atau
-              kategori.
+              Bandingkan model kitchen set, desain lemari pakaian, dan contoh furnitur untuk ruang lain.
+              Gunakan pencarian atau filter kategori untuk menemukan referensi yang sesuai dengan kebutuhan Anda.
             </p>
           </div>
 
@@ -143,8 +143,8 @@ export default function CatalogPage() {
 
         <div className="mt-16 sm:mt-20 flex flex-col items-start justify-between gap-6 rounded-3xl bg-forest-900 p-6 sm:p-8 text-white md:flex-row md:items-center md:p-10 w-full">
           <div>
-            <p className="text-lg sm:text-xl font-bold">Ingin furnitur seperti ini untuk rumah Anda?</p>
-            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-forest-100/90">Konsultasikan ukuran ruang dan budget Anda, survey gratis.</p>
+            <h2 className="text-lg sm:text-xl font-bold">Konsultasikan Desain Furnitur Pilihan Anda</h2>
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-forest-100/90">Siapkan ukuran ruang dan referensi desain, lalu lihat <a href="/contact/" className="underline underline-offset-4">cara menjadwalkan konsultasi dan survei</a>.</p>
           </div>
           <a
             href={buildWhatsappUrl('Halo Andika Interior, saya tertarik dengan furnitur di katalog Anda.')}
@@ -153,7 +153,7 @@ export default function CatalogPage() {
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-wood-600 px-6 py-3.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-wood-700 w-full sm:w-auto text-center"
           >
             <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            Chat {siteConfig.name}
+            Bahas desain via WhatsApp
           </a>
         </div>
       </div>

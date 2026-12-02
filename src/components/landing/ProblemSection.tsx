@@ -4,21 +4,21 @@ import SectionHeading from '@/components/landing/SectionHeading';
 const problems = [
   {
     icon: PackageX,
-    title: 'Beli ready stock, ukuran tidak pas',
+    title: 'Ukuran furnitur dan ruang',
     description:
-      'Lemari sudah dibayar, tapi ternyata tidak muat di sudut ruangan. Akhirnya harus dibongkar, dijual lagi, atau dibiarkan kosong.',
+      'Ukur ceruk dan sudut ruangan. Sisakan ruang agar pintu lemari dan laci dapat dibuka sepenuhnya.',
   },
   {
     icon: Wind,
-    title: 'Bahan cepat rusak dan mengembang',
+    title: 'Material sesuai pemakaian',
     description:
-      'Kayu serbuk murahan mudah lembap, melengkung, dan rapuh hanya dalam hitungan bulan. Dapur dan kamar pun cepat terlihat kusam.',
+      'Pertimbangkan paparan air dan panas di dapur, serta kemudahan membersihkan permukaan yang sering dipakai.',
   },
   {
     icon: Sofa,
-    title: 'Bingung menata ruang sempit',
+    title: 'Penyimpanan untuk ruang terbatas',
     description:
-      'Ruang terbatas membuat laci tak terpakai, jalur gerak sempit, dan rumah terasa sesak. Anda ingin rapi, tapi tidak tahu harus mulai dari mana.',
+      'Tentukan barang yang perlu disimpan sebelum memilih kombinasi laci, rak terbuka, dan kabinet.',
   },
 ];
 
@@ -27,9 +27,9 @@ export default function Problems() {
     <section className="bg-white py-20 sm:py-24 md:py-32 w-full max-w-full overflow-hidden">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          eyebrow="Masalah Anda"
-          title="Pernah mengalami hal seperti ini?"
-          description="Banyak rumah berakhir dengan furnitur yang tidak sesuai harapan. Berikut tiga masalah yang paling sering kami temui."
+          eyebrow="Panduan Perencanaan"
+          title="Yang Perlu Disiapkan Sebelum Memesan Furnitur"
+          description="Siapkan ukuran awal, foto ruangan, dan daftar barang yang akan disimpan agar kebutuhan Anda lebih mudah dibahas saat konsultasi."
         />
 
         <div className="mt-16 grid gap-6 md:grid-cols-3">
@@ -45,7 +45,7 @@ export default function Problems() {
               <p className="mt-3 text-base leading-[1.5] text-stone-600">{description}</p>
               <p className="mt-6 flex items-center gap-2 text-sm font-semibold text-stone-500">
                 <AlertTriangle className="h-4 w-4 text-wood-500" aria-hidden="true" />
-                Masalah umum pelanggan kami
+                Bahan diskusi saat konsultasi
               </p>
             </article>
           ))}

@@ -2,45 +2,57 @@ import SectionHeading from '@/components/landing/SectionHeading';
 
 const projects = [
   {
-    src: 'images/img4.webp',
-    alt: 'Kitchen set kayu dengan aksen modern',
+    src: '/images/img4.webp',
+    alt: 'Kabinet dapur berbentuk L dengan kabinet bawah bermotif kayu dan lampu di bawah kabinet atas',
     category: 'Kitchen Set',
-    title: 'Dapur Minimalis Aksen Kayu',
+    title: 'Kitchen Set Sudut dengan Aksen Kayu',
+    width: 1200,
+    height: 1600,
     wide: true,
   },
   {
     src: 'https://images.pexels.com/photos/6580380/pexels-photo-6580380.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    alt: 'Walk-in closet dengan rak kayu dan lampu ambient',
-    category: 'Lemari',
-    title: 'Walk-in Closet Lapang',
+    alt: 'Rak gelap bertingkat dan ruang gantung dengan pencahayaan hangat',
+    category: 'Inspirasi Lemari',
+    title: 'Walk-in Closet dengan Rak Terbuka',
+    width: 940,
+    height: 627,
     wide: false,
   },
   {
-    src: 'images/img1.webp',
-    alt: 'backdoor TV',
-    category: 'Furnitur Kamar',
-    title: 'Backdoor TV',
+    src: '/images/img1%20(1).webp',
+    alt: 'Panel dinding motif marmer dengan rak kaca di sisi dan kabinet rendah di bawahnya',
+    category: 'Furnitur Ruang TV',
+    title: 'Panel TV Motif Marmer',
+    width: 3072,
+    height: 4096,
     wide: false,
   },
   {
-    src: 'images/img3.webp',
-    alt: 'Lemari pakaian kayu bergaya minimalis',
-    category: 'Lemari',
-    title: 'Lemari Rak Terbuka',
+    src: '/images/img3.webp',
+    alt: 'Panel tengah bermotif kayu dengan rak kaca berpencahayaan di kedua sisi',
+    category: 'Furnitur Ruang TV',
+    title: 'Panel TV Kayu dengan Rak Pajang',
+    width: 3072,
+    height: 4096,
     wide: false,
   },
   {
     src: 'https://images.pexels.com/photos/8134812/pexels-photo-8134812.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    alt: 'Lemari pakaian kayu bergaya minimalis',
-    category: 'Lemari',
-    title: 'Lemari Rak Terbuka',
+    alt: 'Lemari terbuka bernuansa kayu dengan rak, laci, dan dua tingkat gantungan',
+    category: 'Inspirasi Lemari',
+    title: 'Lemari Terbuka dengan Laci dan Gantungan',
+    width: 940,
+    height: 627,
     wide: false,
   },
   {
-    src: 'images/img2.webp',
-    alt: 'bedroom',
-    category: 'Walk-in Closet',
-    title: 'Closet Lampu LED',
+    src: '/images/img2.webp',
+    alt: 'Kamar tidur dengan lemari putih di kedua sisi dan panel motif marmer di belakang ranjang',
+    category: 'Furnitur Kamar',
+    title: 'Lemari Built-in di Kamar Tidur',
+    width: 3264,
+    height: 2448,
     wide: true,
   },
 ];
@@ -53,21 +65,21 @@ export default function Gallery() {
           <SectionHeading
             align="left"
             eyebrow="Portofolio"
-            title="Hasil karya yang sudah berdiri di rumah pelanggan"
-            description="Setiap proyek dikerjakan dengan detail yang sama, dari kitchen set kecil hingga satu rumah penuh."
+            title="Portofolio dan Inspirasi Furnitur Custom"
+            description="Lihat contoh kitchen set, panel TV, dan furnitur kamar. Foto bertanda Inspirasi Lemari membantu Anda membandingkan susunan rak, laci, dan gantungan."
           />
           <div className="flex flex-wrap shrink-0 items-center gap-4 sm:gap-6">
             <a
               href="/katalog/"
               className="text-sm font-semibold text-forest-700 transition-colors hover:text-forest-900"
             >
-              Buka katalog lengkap
+              Buka katalog kitchen set dan furnitur
             </a>
             <a
               href="#harga"
               className="text-sm font-semibold text-forest-700 transition-colors hover:text-forest-900"
             >
-              Lihat paket harga
+              Lihat kisaran harga
             </a>
           </div>
         </div>
@@ -83,6 +95,8 @@ export default function Gallery() {
               <img
                 src={project.src}
                 alt={project.alt}
+                width={project.width}
+                height={project.height}
                 loading="lazy"
                 decoding="async"
                 className={`w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${

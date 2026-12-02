@@ -27,7 +27,9 @@ export default function Navbar({ currentPath }: { currentPath: string }) {
         <a href="/" className="flex items-center gap-2 sm:gap-2.5">
           <img
             src="/images/logo.webp"
-            alt="Andika Interior"
+            alt=""
+            width={500}
+            height={500}
             className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl object-cover shadow"
           />
           <span className="text-base sm:text-lg font-bold tracking-tight text-forest-900 truncate max-w-[200px] sm:max-w-none">

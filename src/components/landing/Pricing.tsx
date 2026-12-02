@@ -4,13 +4,13 @@ import { buildWhatsappUrl } from '@/lib/siteConfig';
 
 const packages = [
   {
-    name: 'Harga Per Meter Lari',
+    name: 'Lemari dan Rak per Meter Lari',
     description:
-      'Pilih furnitur sesuai kebutuhan, dihitung per meter lari untuk lemari atau rak custom.',
+      'Kisaran per meter lari untuk lemari atau rak custom. Ukuran dan material menentukan penawaran akhir.',
     minPrice: 'Rp 1.200.000',
     maxPrice: 'Rp 2.500.000',
     benefits: [
-      'Survey dan konsultasi desain gratis',
+      'Survei dan konsultasi desain gratis',
       'Gratis engsel slow motion',
       'Pemasangan di lokasi',
       'Gratis ongkir area Tegal, Brebes, Pemalang, dan sekitarnya',
@@ -57,12 +57,12 @@ export default function Pricing() {
           </p>
 
           <h2 className="mt-4 text-3xl font-bold leading-tight text-forest-900 md:text-4xl md:leading-[1.25] lg:text-[2.75rem] lg:leading-[1.2]">
-            Harga yang jelas untuk setiap kebutuhan
+            Kisaran Harga Kitchen Set dan Furnitur Custom
           </h2>
 
           <p className="mt-5 text-base leading-[1.5] text-stone-600 md:text-lg">
-            Semua paket sudah termasuk survey dan transparansi rincian biaya.
-            Harga final mengikuti ukuran dan pilihan material.
+            Kitchen set ditampilkan sebagai paket, sedangkan lemari dan rak memiliki kisaran per meter lari.
+            Harga akhir mengikuti ukuran, material, dan lingkup pemasangan.
           </p>
         </div>
 

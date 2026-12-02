@@ -9,6 +9,8 @@ export const DEFAULT_CATALOG_CATEGORIES = [
   'Lainnya',
 ] as const;
 
+export const CATALOG_PAGE_SIZE = 12;
+
 export const CATALOG_CATEGORIES = DEFAULT_CATALOG_CATEGORIES;
 
 export type CatalogCategory = string;
@@ -86,13 +88,15 @@ export function validateCatalogImage(file: File): string | null {
   return null;
 }
 
-export async function fetchCatalogItems(): Promise<CatalogItem[]> {
-  try {
-    return await apiRequest<CatalogItem[]>('/catalog');
-  } catch (err) {
-    console.warn('Gagal memuat katalog dari MariaDB:', err);
-    return [];
-  }
+export function catalogImageAlt(item: Pick<CatalogItem, 'title' | 'category'>): string {
+  const title = item.title.trim();
+  const category = item.category.trim();
+  if (!title || !category) return title || category || 'Foto furnitur';
+  return title.toLowerCase().includes(category.toLowerCase()) ? title : `${category}: ${title}`;
+}
+
+export function fetchCatalogItems(signal?: AbortSignal): Promise<CatalogItem[]> {
+  return apiRequest<CatalogItem[]>('/catalog', { signal });
 }
 
 export async function createCatalogItem(input: NewCatalogItemInput): Promise<CatalogItem> {

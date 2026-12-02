@@ -31,8 +31,8 @@ export default function Testimonials() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Testimoni"
-          title="Dipercaya keluarga yang mengutamakan kualitas"
-          description="Ketepatan waktu dan kualitas bahan adalah alasan utama mereka kembali merekomendasikan kami."
+          title="Pengalaman Pelanggan Andika Interior"
+          description="Cerita tentang pemasangan kitchen set, perencanaan lemari, dan rincian biaya proyek."
         />
 
         <div className="mt-16 grid gap-6 md:grid-cols-3">

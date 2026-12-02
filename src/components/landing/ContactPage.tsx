@@ -11,17 +11,18 @@ export default function ContactPage() {
           Hubungi Andika Interior
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed">
-          Ceritakan kebutuhan furnitur atau interior Anda. Hubungi kami untuk menjadwalkan konsultasi
-          dan survei gratis.
+          Untuk konsultasi interior atau pemesanan kitchen set, sertakan jenis furnitur, lokasi,
+          dan perkiraan ukuran ruang. Jika sudah punya referensi, kirim fotonya saat menghubungi kami.
+          Anda juga bisa melihat <a href="/katalog/" className="font-semibold text-forest-700 underline underline-offset-4">contoh desain furnitur di katalog</a>.
         </p>
 
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           <section className="min-w-0 rounded-2xl border border-stone-200 bg-white p-6">
             <MessageCircle className="h-6 w-6 text-wood-600" aria-hidden="true" />
-            <h2 className="mt-4 text-xl font-bold text-forest-900">WhatsApp</h2>
+            <h2 className="mt-4 text-xl font-bold text-forest-900">Konsultasi lewat WhatsApp</h2>
             <p className="mt-2">+{siteConfig.whatsappNumber}</p>
             <a href={consultationWhatsappUrl} className="mt-4 inline-block font-bold text-forest-700 underline underline-offset-4">
-              Mulai percakapan
+              Minta jadwal konsultasi dan survei gratis
             </a>
           </section>
           <section className="min-w-0 rounded-2xl border border-stone-200 bg-white p-6">
@@ -33,9 +34,9 @@ export default function ContactPage() {
           </section>
           <section className="min-w-0 rounded-2xl border border-stone-200 bg-white p-6">
             <MapPin className="h-6 w-6 text-wood-600" aria-hidden="true" />
-            <h2 className="mt-4 text-xl font-bold text-forest-900">Workshop</h2>
+            <h2 className="mt-4 text-xl font-bold text-forest-900">Workshop Andika Interior</h2>
             <p className="mt-2 leading-relaxed">{siteConfig.address}</p>
-            <p className="mt-2">Senin–Sabtu, 08.00–17.00 WIB</p>
+            <p className="mt-2">{siteConfig.workshopHours}</p>
             <a href={directionsUrl} className="mt-4 inline-block font-bold text-forest-700 underline underline-offset-4">
               Lihat di Google Maps
             </a>

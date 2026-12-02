@@ -1,37 +1,49 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchCatalogItems, type CatalogItem } from '@/lib/catalog';
 
 export type CatalogStatus = 'loading' | 'ready' | 'error';
 
-export function useCatalogItems() {
-  const [items, setItems] = useState<CatalogItem[]>([]);
-  const [status, setStatus] = useState<CatalogStatus>('loading');
+export function useCatalogItems(initialItems?: CatalogItem[]) {
+  const [items, setItems] = useState<CatalogItem[]>(initialItems ?? []);
+  const [status, setStatus] = useState<CatalogStatus>(initialItems ? 'ready' : 'loading');
+  const activeRequest = useRef<AbortController | null>(null);
 
   const load = useCallback(async () => {
-    setStatus('loading');
+    activeRequest.current?.abort();
+    const request = new AbortController();
+    activeRequest.current = request;
+
     try {
-      setItems(await fetchCatalogItems());
+      const updatedItems = await fetchCatalogItems(request.signal);
+      if (request.signal.aborted) return;
+      setItems(updatedItems);
       setStatus('ready');
     } catch {
-      setStatus('error');
+      if (request.signal.aborted) return;
+      // Keep the server-rendered items available during a failed background refresh.
+      setStatus((current) => current === 'ready' ? 'ready' : 'error');
     }
   }, []);
 
   useEffect(() => {
     void load();
+    return () => activeRequest.current?.abort();
   }, [load]);
 
   const addItem = useCallback((item: CatalogItem) => {
-    setItems((current) => [item, ...current]);
-  }, []);
+    setItems((current) => [item, ...current.filter((entry) => entry.id !== item.id)]);
+    void load();
+  }, [load]);
 
   const updateItem = useCallback((updated: CatalogItem) => {
     setItems((current) => current.map((item) => (item.id === updated.id ? updated : item)));
-  }, []);
+    void load();
+  }, [load]);
 
   const removeItem = useCallback((id: string) => {
     setItems((current) => current.filter((item) => item.id !== id));
-  }, []);
+    void load();
+  }, [load]);
 
   return { items, status, reload: load, addItem, updateItem, removeItem };
 }

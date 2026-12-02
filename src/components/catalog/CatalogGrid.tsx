@@ -11,7 +11,7 @@ import {
   Trash2,
   ZoomIn,
 } from 'lucide-react';
-import { downloadCatalogItemImage, type CatalogItem } from '@/lib/catalog';
+import { CATALOG_PAGE_SIZE, catalogImageAlt, downloadCatalogItemImage, type CatalogItem } from '@/lib/catalog';
 import type { CatalogStatus } from '@/hooks/useCatalogItems';
 import { getThumbnailUrl, getMediumUrl } from '@/lib/imageUrl';
 
@@ -28,8 +28,12 @@ interface CatalogGridProps {
   onZoomClick?: (item: CatalogItem) => void;
 }
 
-const dateFormatter = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-const PAGE_SIZE = 12;
+const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Jakarta',
+});
 
 export default function CatalogGrid({
   status,
@@ -45,8 +49,7 @@ export default function CatalogGrid({
 }: CatalogGridProps) {
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [rateLimitNotice, setRateLimitNotice] = useState<string | null>(null);
-  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
-  const [loadedImages, setLoadedImages] = useState<Record<string, boolean>>({});
+  const [visibleCount, setVisibleCount] = useState(CATALOG_PAGE_SIZE);
 
   async function handleDownload(item: CatalogItem) {
     if (downloadingId) return;
@@ -143,10 +146,11 @@ export default function CatalogGrid({
 
       <ul className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {visibleItems.map((item, index) => {
-          const isLoaded = loadedImages[item.id];
           const isLcpCandidate = index < 3;
           const thumbUrl = getThumbnailUrl(item);
           const mediumUrl = getMediumUrl(item);
+          const { originalWidth, originalHeight } = item;
+          const hasDimensions = Boolean(originalWidth && originalHeight);
 
           return (
             <li key={item.id} className="min-w-0">
@@ -166,30 +170,21 @@ export default function CatalogGrid({
                   className="group/img relative aspect-[4/3] cursor-zoom-in overflow-hidden bg-stone-100"
                   style={{
                     aspectRatio:
-                      item.originalWidth && item.originalHeight
-                        ? `${item.originalWidth} / ${item.originalHeight}`
+                      hasDimensions
+                        ? `${originalWidth} / ${originalHeight}`
                         : '4 / 3',
                   }}
                 >
-                  {/* Skeleton placeholder while loading */}
-                  {!isLoaded && (
-                    <div
-                      className="absolute inset-0 bg-gradient-to-r from-stone-200 via-stone-100 to-stone-200 animate-pulse"
-                      aria-hidden="true"
-                    />
-                  )}
-
                   <img
                     src={thumbUrl}
                     srcSet={`${thumbUrl} 300w, ${mediumUrl} 800w`}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    alt={item.title}
+                    alt={catalogImageAlt(item)}
+                    width={hasDimensions ? originalWidth ?? undefined : undefined}
+                    height={hasDimensions ? originalHeight ?? undefined : undefined}
                     loading={isLcpCandidate ? 'eager' : 'lazy'}
                     decoding="async"
-                    onLoad={() => setLoadedImages((prev) => ({ ...prev, [item.id]: true }))}
-                    className={`h-full w-full object-cover transition-all duration-500 ease-out group-hover:scale-105 ${
-                      isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-                    }`}
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <span className="absolute left-3 top-3 sm:left-4 sm:top-4 rounded-full bg-white/95 px-2.5 py-1 text-[11px] sm:text-xs font-bold text-forest-800 shadow-sm backdrop-blur-sm pointer-events-none">
                     {item.category}
@@ -233,12 +228,12 @@ export default function CatalogGrid({
 
                 {/* Details & Actions */}
                 <div className="flex flex-1 flex-col p-4 sm:p-6 min-w-0">
-                  <h3
+                  <h2
                     onClick={() => onZoomClick?.(item)}
                     className="text-base sm:text-lg font-bold leading-[1.3] text-forest-900 cursor-pointer hover:text-wood-600 transition-colors break-words"
                   >
                     {item.title}
-                  </h3>
+                  </h2>
                   {item.description && (
                     <p className="mt-2 line-clamp-2 text-xs sm:text-sm leading-[1.5] text-stone-600 break-words">{item.description}</p>
                   )}
@@ -285,7 +280,7 @@ export default function CatalogGrid({
         <div className="mt-10 flex justify-center">
           <button
             type="button"
-            onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+            onClick={() => setVisibleCount((prev) => prev + CATALOG_PAGE_SIZE)}
             className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-6 py-2.5 text-sm font-bold text-forest-800 shadow-sm transition hover:bg-stone-50 hover:border-wood-400 hover:text-wood-700"
           >
             <span>Muat Lebih Banyak ({items.length - visibleCount} lagi)</span>
@@ -310,7 +305,7 @@ function StateMessage({ icon, title, description, actionLabel, actionIcon, onAct
   return (
     <div className="mt-10 flex flex-col items-center rounded-3xl border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-forest-50 text-forest-700">{icon}</span>
-      <h3 className="mt-6 text-xl font-bold text-forest-900">{title}</h3>
+      <h2 className="mt-6 text-xl font-bold text-forest-900">{title}</h2>
       <p className="mt-3 max-w-md text-sm leading-[1.5] text-stone-600">{description}</p>
       <button
         type="button"

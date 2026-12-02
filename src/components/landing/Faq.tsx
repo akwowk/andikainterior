@@ -1,27 +1,52 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import SectionHeading from '@/components/landing/SectionHeading';
+import { siteConfig } from '@/lib/siteConfig';
 
 const faqs = [
   {
-    question: 'Berapa lama proses pengerjaannya?',
+    question: 'Berapa harga kitchen set per meter?',
     answer:
-      'Umumnya 14 sampai 30 hari kerja setelah desain disetujui, tergantung tingkat kerumitan dan ukuran pekerjaan. Jadwal pasti kami sepakati sejak awal dan kami kabari setiap tahap pengerjaan.',
+      'Harga kitchen set di halaman ini ditampilkan sebagai kisaran paket. Kisaran per meter lari yang tercantum berlaku untuk lemari dan rak custom. Untuk estimasi kitchen set, siapkan ukuran dapur dan pilihan material agar kami bisa menghitung penawarannya.',
+  },
+  {
+    question: 'Bagaimana cara menjadwalkan konsultasi dan survei?',
+    answer:
+      'Hubungi kami lewat WhatsApp dan kirim lokasi, foto, serta perkiraan ukuran ruang. Kami akan membahas kebutuhan furnitur dan menjadwalkan konsultasi serta survei gratis di area layanan.',
+  },
+  {
+    question: 'Berapa lama pengerjaan furnitur custom?',
+    answer:
+      'Kisaran pengerjaan adalah 14–30 hari kerja setelah desain disetujui. Jadwal disepakati sesuai ukuran dan tingkat kerumitan proyek.',
+  },
+  {
+    question: 'Material dan finishing apa yang tersedia?',
+    answer:
+      'Kami menggunakan multiplek (plywood) dengan pilihan finishing HPL. Untuk paket kitchen set, pilihan permukaan meja yang tercantum adalah HPL atau granit. Bahas pilihan material saat konsultasi agar sesuai dengan pemakaian dan anggaran.',
+  },
+  {
+    question: 'Bagaimana cara memesan furnitur custom?',
+    answer:
+      'Tentukan jenis furnitur, kebutuhan penyimpanan, dan kisaran anggaran. Setelah konsultasi dan pengukuran, kami menyusun desain serta rincian biaya untuk disetujui sebelum produksi.',
+  },
+  {
+    question: 'Wilayah mana saja yang dilayani?',
+    answer: `Kami melayani ${siteConfig.serviceArea}. Untuk lokasi lain, kirim alamat melalui WhatsApp agar kami dapat memeriksa jangkauan dan biaya pengiriman.`,
+  },
+  {
+    question: 'Apakah furnitur dipasang di lokasi?',
+    answer:
+      'Paket kitchen set mencakup pengiriman dan pemasangan di lokasi. Diskusikan akses ke ruangan dan jadwal pemasangan agar lingkup pekerjaan jelas sebelum pemesanan.',
   },
   {
     question: 'Bagaimana sistem pembayarannya?',
     answer:
-      'Pembayaran dilakukan dua tahap. DP 50 persen setelah desain disetujui, dan pelunasan 50 persen setelah furnitur terpasang dan Anda puas. Tersedia transfer bank dan QRIS.',
+      'Pembayaran dilakukan dalam dua tahap. DP 50% dibayarkan setelah desain disetujui dan 50% sisanya dilunasi setelah pemasangan. Pembayaran tersedia melalui transfer bank dan QRIS.',
   },
   {
-    question: 'Apakah melayani pengiriman dan pemasangan di luar kota?',
+    question: 'Apa saja yang dicakup garansi konstruksi?',
     answer:
-      'Kami melayani Tegal dan sekitarnya dengan gratis ongkir. Untuk area di luar jangkauan, silakan hubungi kami lewat WhatsApp agar biaya dan jadwalnya bisa dihitung bersama.',
-  },
-  {
-    question: 'Bagaimana dengan garansi?',
-    answer:
-      'Setiap pekerjaan dilengkapi garansi konstruksi yang mencakup engsel, rel, dan sambungan. Garansi bahan HPL dan plywood mengikuti ketentuan pabrikan, yang akan kami sampaikan secara tertulis.',
+      'Garansi konstruksi mencakup engsel, rel, dan sambungan. Garansi bahan HPL dan plywood mengikuti ketentuan pabrikan yang disampaikan secara tertulis.',
   },
 ];
 
@@ -35,7 +60,7 @@ export default function Faq() {
           <SectionHeading
             align="left"
             eyebrow="FAQ"
-            title="Pertanyaan yang sering diajukan"
+            title="Pertanyaan tentang Kitchen Set dan Furnitur Custom"
             description="Belum menemukan jawaban yang Anda cari? Tanyakan langsung kepada tim kami lewat WhatsApp."
           />
         </div>

@@ -4,25 +4,25 @@ import SectionHeading from '@/components/landing/SectionHeading';
 const solutions = [
   {
     icon: Layers,
-    title: 'Plywood & HPL Anti-Rayap',
+    title: 'Pilihan Bahan dan Finishing',
     description:
-      'Plywood grade A dan HPL berlapis tahan lembap, goresan, serta serangan rayap. Tampilan tetap rapi bertahun-tahun.',
+      'Kami menggunakan multiplek (plywood) dan menawarkan finishing HPL. Pilihan bahan dibahas sesuai fungsi furnitur dan anggaran.',
   },
   {
     icon: Ruler,
-    title: 'Desain Presisi Sesuai Ruang',
+    title: 'Dari Survei hingga Pemasangan',
     description:
-      'Kami survey langsung ke lokasi dan membuat gambar kerja. Setiap sentimeter dihitung agar ruang terpakai maksimal.',
+      'Setelah konsultasi dan pengukuran, kami menyiapkan desain untuk ditinjau sebelum furnitur dibuat dan dipasang.',
   },
   {
     icon: Receipt,
-    title: 'Transparansi Harga',
+    title: 'Rincian Biaya Proyek',
     description:
-      'Rincian biaya bahan, jasa, dan pemasangan kami tulis jelas sejak awal. Tanpa biaya tersembunyi di akhir proyek.',
+      'Penawaran merinci biaya material, pengerjaan, dan pemasangan sesuai ukuran dan lingkup pekerjaan.',
   },
   {
     icon: ShieldCheck,
-    title: 'Garansi Resmi',
+    title: 'Garansi Konstruksi',
     description:
       'Garansi konstruksi 1 tahun untuk engsel, rel, dan sambungan. Tim kami siap membantu jika ada kendala setelah pemasangan.',
   },
@@ -37,11 +37,11 @@ export default function Solutions() {
           eyebrow="Solusi Kami"
           title={
             <>
-              Furnitur yang dibuat untuk{' '}
-              <span className="text-wood-300">rumah Anda</span>
+              Layanan dan Keunggulan{' '}
+              <span className="text-wood-300">Furnitur Custom</span>
             </>
           }
-          description="Setiap masalah di atas kami jawab dengan standar kerja yang bisa Anda periksa sendiri."
+          description="Dari kabinet dapur hingga lemari pakaian, kami menyesuaikan ukuran, susunan penyimpanan, dan finishing dengan ruang Anda."
         />
 
         <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

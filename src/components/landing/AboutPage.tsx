@@ -1,4 +1,5 @@
 import FinalCta from './FinalCta';
+import { siteConfig } from '@/lib/siteConfig';
 
 export default function AboutPage() {
   return (
@@ -10,12 +11,14 @@ export default function AboutPage() {
               Tentang Andika Interior
             </h1>
             <p className="mt-6 text-lg leading-relaxed">
-              Berbasis di Kabupaten Tegal, Andika Interior membuat kitchen set, lemari pakaian,
-              dan furnitur custom yang disesuaikan dengan ukuran ruang, kebutuhan, dan anggaran Anda.
+              Andika Interior adalah workshop furnitur di Kecamatan Dukuhturi, Kabupaten Tegal. Kami membuat
+              kitchen set, lemari pakaian, dan furnitur custom sesuai ukuran ruang dan kebutuhan penyimpanan.
+              Wilayah layanan kami mencakup {siteConfig.serviceArea}.
             </p>
-            <p className="mt-4 leading-relaxed">
-              Kami melayani Tegal, Brebes, Pemalang, dan sekitarnya. Proyek dimulai dengan konsultasi
-              dan survei, dilanjutkan dengan desain 3D, pemilihan material, produksi, dan pemasangan.
+            <h2 className="mt-6 text-xl font-bold text-forest-900">Proses Pembuatan Furnitur Custom</h2>
+            <p className="mt-2 leading-relaxed">
+              Kami mulai dengan konsultasi dan pengukuran, lalu membahas desain 3D, bahan, serta
+              rincian biaya. Setelah desain disetujui, furnitur diproduksi di workshop dan dipasang di lokasi.
             </p>
             <a href="/katalog/" className="mt-8 inline-flex rounded-full bg-forest-700 px-6 py-3 text-sm font-bold text-white hover:bg-forest-800">
               Lihat katalog furnitur
@@ -23,7 +26,10 @@ export default function AboutPage() {
           </div>
           <img
             src="/images/img2.webp"
-            alt="Contoh pengerjaan interior Andika Interior"
+            alt="Kamar tidur dengan lemari putih di kedua sisi dan panel motif marmer di belakang ranjang"
+            width={3264}
+            height={2448}
+            loading="eager"
             className="aspect-[4/3] w-full rounded-3xl object-cover shadow-md"
           />
         </div>
