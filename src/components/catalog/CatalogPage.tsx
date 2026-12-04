@@ -14,7 +14,7 @@ import {
   type CatalogItem,
   type CategoryItem,
 } from '@/lib/catalog';
-import { buildWhatsappUrl } from '@/lib/siteConfig';
+import { buildWhatsappUrl, siteConfig } from '@/lib/siteConfig';
 
 function matchesQuery(item: CatalogItem, query: string) {
   if (!query) return true;
@@ -147,7 +147,7 @@ export default function CatalogPage({ initialItems }: { initialItems?: CatalogIt
             <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-forest-100/90">Siapkan ukuran ruang dan referensi desain, lalu lihat <a href="/contact/" className="underline underline-offset-4">cara menjadwalkan konsultasi dan survei</a>.</p>
           </div>
           <a
-            href={buildWhatsappUrl('Halo Andika Interior, saya tertarik dengan furnitur di katalog Anda.')}
+            href={buildWhatsappUrl(`Halo ${siteConfig.name}, saya tertarik dengan furnitur di katalog Anda.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-wood-600 px-6 py-3.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-wood-700 w-full sm:w-auto text-center"

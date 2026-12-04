@@ -1,4 +1,5 @@
 import { Star } from 'lucide-react';
+import { siteConfig } from '@/lib/siteConfig';
 import SectionHeading from '@/components/landing/SectionHeading';
 
 const testimonials = [
@@ -31,7 +32,7 @@ export default function Testimonials() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Testimoni"
-          title="Pengalaman Pelanggan Andika Interior"
+          title={`Pengalaman Pelanggan ${siteConfig.name}`}
           description="Cerita tentang pemasangan kitchen set, perencanaan lemari, dan rincian biaya proyek."
         />
 

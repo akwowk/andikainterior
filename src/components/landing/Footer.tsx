@@ -25,7 +25,7 @@ export default function Footer() {
           <div className="lg:col-span-1">
             <a href="/" className="flex items-center gap-2.5">
               <img
-                src="/images/logo.webp"
+                src={siteConfig.logoPath}
                 alt=""
                 width={500}
                 height={500}
@@ -84,7 +84,14 @@ export default function Footer() {
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-wood-600" aria-hidden="true" />
               <span>
                 {siteConfig.address}
-                <span className="mt-1 block font-semibold text-forest-800">{siteConfig.city}</span>
+                <a
+                  href={siteConfig.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 inline-flex min-h-11 items-center font-semibold text-forest-800 underline underline-offset-4"
+                >
+                  Lihat di Google Maps
+                </a>
               </span>
             </p>
           </div>
@@ -94,13 +101,13 @@ export default function Footer() {
             <ul className="mt-5 flex flex-col gap-4">
               <li>
                 <a
-                  href={buildWhatsappUrl('Halo Andika Interior, saya ingin bertanya.')}
+                  href={buildWhatsappUrl(`Halo ${siteConfig.name}, saya ingin bertanya.`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 text-sm font-semibold text-forest-800 transition-colors hover:text-forest-600"
                 >
                   <MessageCircle className="h-4 w-4 text-wood-600" aria-hidden="true" />
-                  WhatsApp: +{siteConfig.whatsappNumber}
+                  WhatsApp: {siteConfig.whatsappNumber}
                 </a>
               </li>
               <li>

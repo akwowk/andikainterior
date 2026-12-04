@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { siteConfig } from '@/lib/siteConfig';
 import { Eye, EyeOff, Loader2, MessageSquare, Sparkles, UserPlus, X } from 'lucide-react';
 import { createCustomer } from '@/lib/auth';
 import type { UserProfile } from '@/types/auth';
@@ -67,7 +68,7 @@ export default function CreateCustomerModal({ onClose, onCreated }: CreateCustom
     const waNumber = phoneClean.startsWith('0') ? '62' + phoneClean.slice(1) : phoneClean;
     const loginUrl = new URL('/login/', window.location.origin).href;
     const message = `Halo Bapak/Ibu ${createdCustomer.profile.full_name},
-Akun portal pemantauan progress furnitur Anda di Andika Interior telah aktif!
+Akun portal pemantauan progress furnitur Anda di ${siteConfig.name} telah aktif!
 
 Detail Login Anda:
 📧 Email: ${createdCustomer.profile.email}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { siteConfig } from '@/lib/siteConfig';
 import {
   Calendar,
   CheckCircle2,
@@ -117,7 +118,7 @@ export default function AdminDashboard() {
         <div className="max-w-md rounded-3xl bg-white p-8 text-center shadow-xl border border-stone-200">
           <h2 className="text-xl font-bold text-forest-900">Akses Terbatas</h2>
           <p className="mt-2 text-sm text-stone-600">
-            Halaman ini hanya dapat diakses oleh Administrator Andika Interior.
+            Halaman ini hanya dapat diakses oleh Administrator {siteConfig.name}.
           </p>
           <a
             href="/login/"
@@ -140,7 +141,7 @@ export default function AdminDashboard() {
               <span className="rounded-full bg-forest-800 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-forest-200">
                 Dashboard Admin
               </span>
-              <span className="text-xs text-forest-300">| Masuk sebagai {user?.full_name || 'Admin Andika Interior'}</span>
+              <span className="text-xs text-forest-300">| Masuk sebagai {user?.full_name || `Admin ${siteConfig.name}`}</span>
             </div>
             <h1 className="mt-2 text-2xl font-bold md:text-3xl">Manajemen Proyek & Pelanggan</h1>
             <p className="mt-1 text-sm text-forest-200">

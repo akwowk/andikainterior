@@ -51,7 +51,7 @@ function App({ pathname, initialCatalog }: { pathname: string; initialCatalog?: 
           <Testimonials />
           <Pricing />
           <Faq />
-          <FinalCta />
+          <FinalCta showWorkshopLink />
         </main>
       )}
       <Footer />

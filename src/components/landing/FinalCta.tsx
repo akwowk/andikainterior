@@ -1,7 +1,7 @@
 import { ArrowRight, MapPin, MessageCircle } from 'lucide-react';
 import { consultationWhatsappUrl, siteConfig } from '@/lib/siteConfig';
 
-export default function FinalCta() {
+export default function FinalCta({ showWorkshopLink = false }: { showWorkshopLink?: boolean }) {
   return (
     <section className="w-full max-w-full overflow-hidden bg-stone-50 px-4 py-20 sm:px-6 sm:py-24 lg:px-8 md:py-32">
       <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-forest-900 px-6 py-12 text-center text-white shadow-2xl sm:px-8 md:px-16 md:py-24">
@@ -39,6 +39,17 @@ export default function FinalCta() {
             <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
           </a>
           <p className="mt-6 text-sm text-forest-100/80">Jam workshop: {siteConfig.workshopHours}</p>
+          {showWorkshopLink && (
+            <a
+              href={siteConfig.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline underline-offset-4"
+            >
+              <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Lihat Lokasi Workshop
+            </a>
+          )}
         </div>
       </div>
     </section>

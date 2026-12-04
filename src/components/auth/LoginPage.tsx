@@ -41,8 +41,8 @@ export default function LoginPage() {
         <div className="text-center">
           <a href="/" className="inline-flex items-center gap-2.5">
             <img
-              src="/images/logo.webp"
-              alt="Andika Interior"
+              src={siteConfig.logoPath}
+              alt={siteConfig.name}
               className="h-12 w-12 rounded-2xl object-cover shadow-md"
             />
             <span className="text-2xl font-bold tracking-tight text-forest-900">{siteConfig.name}</span>
@@ -51,7 +51,7 @@ export default function LoginPage() {
             Masuk ke Portal
           </h1>
           <p className="mt-2 text-sm text-stone-600">
-            Akses dashboard proyek khusus Admin & Pelanggan Andika Interior
+            Akses dashboard proyek khusus Admin & Pelanggan {siteConfig.name}
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export default function LoginPage() {
           </form>
           <div className="mt-6 border-t border-stone-100 pt-4 text-center">
             <p className="text-xs text-stone-500">
-              Belum memiliki akun pelanggan? Akun dibuatkan langsung oleh tim Andika Interior saat Anda memesan furnitur.
+              Belum memiliki akun pelanggan? Akun dibuatkan langsung oleh tim {siteConfig.name} saat Anda memesan furnitur.
             </p>
           </div>
         </div>

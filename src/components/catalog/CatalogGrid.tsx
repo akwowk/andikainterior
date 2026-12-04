@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { siteConfig } from '@/lib/siteConfig';
 import {
   AlertCircle,
   ChevronDown,
@@ -105,7 +106,7 @@ export default function CatalogGrid({
         description={
           isAdmin
             ? 'Unggah contoh furnitur pertama untuk memperlihatkan karya kepada calon pelanggan.'
-            : 'Contoh furnitur akan segera ditambahkan oleh tim Andika Interior.'
+            : `Contoh furnitur akan segera ditambahkan oleh tim ${siteConfig.name}.`
         }
         actionLabel={isAdmin ? 'Unggah Gambar Pertama' : 'Muat Ulang'}
         onAction={isAdmin ? onUploadClick : onRetry}

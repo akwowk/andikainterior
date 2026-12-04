@@ -229,10 +229,10 @@ export default function CustomerDashboard() {
             <Layers className="mx-auto h-12 w-12 text-stone-400" />
             <h3 className="mt-4 text-lg font-bold text-forest-900">Belum Ada Proyek Aktif</h3>
             <p className="mt-1 text-sm text-stone-600 max-w-md mx-auto">
-              Tim Andika Interior sedang mempersiapkan rincian proyek Anda. Rincian dan progress harian akan segera muncul di sini.
+              Tim {siteConfig.name} sedang mempersiapkan rincian proyek Anda. Rincian dan progress harian akan segera muncul di sini.
             </p>
             <a
-              href={buildWhatsappUrl(`Halo Andika Interior, saya ${user.full_name}, ingin menanyakan status persiapan proyek saya.`)}
+              href={buildWhatsappUrl(`Halo ${siteConfig.name}, saya ${user.full_name}, ingin menanyakan status persiapan proyek saya.`)}
               target="_blank"
               rel="noreferrer"
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-forest-700 px-6 py-3 text-xs font-semibold text-white hover:bg-forest-800"
@@ -269,7 +269,7 @@ export default function CustomerDashboard() {
 
                 <div className="flex items-center gap-3">
                   <a
-                    href={buildWhatsappUrl(`Halo Andika Interior, saya ${user.full_name}, ingin konsultasi mengenai proyek "${activeProject.title}".`)}
+                    href={buildWhatsappUrl(`Halo ${siteConfig.name}, saya ${user.full_name}, ingin konsultasi mengenai proyek "${activeProject.title}".`)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 rounded-full bg-forest-700 px-5 py-2.5 text-xs font-semibold text-white shadow hover:bg-forest-800 transition"

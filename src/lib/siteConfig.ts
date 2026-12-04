@@ -1,13 +1,15 @@
+import { businessConfig } from './businessConfig.js';
+
+const { address, openingHours, serviceAreas } = businessConfig;
+const { streetAddress, addressLocality, addressRegion, postalCode } = address;
+const { dayLabel, opens, closes, timeZoneLabel } = openingHours;
+
 export const siteConfig = {
-  name: 'Andika Interior',
-  city: 'Tegal, Jawa Tengah',
-  serviceArea: 'Tegal, Brebes, Pemalang, dan sekitarnya',
-  workshopHours: 'Senin–Sabtu, 08.00–17.00 WIB',
-  address: 'Jl. H. Mansyur, Pekauman Kulon, Kecamatan Dukuhturi, Kabupaten Tegal, Jawa Tengah, 52192',
-  whatsappNumber: '6285939494524',
-  email: 'admin@andikainterior.com',
-  instagramUrl: 'https://instagram.com/interiors_furniture_multiplek',
-  tiktokUrl: 'https://tiktok.com/@muhammadsodikin9211',
+  ...businessConfig,
+  address: [streetAddress, addressLocality, addressRegion, postalCode].join(', '),
+  locality: addressLocality,
+  serviceArea: `${serviceAreas.join(', ')}, dan sekitarnya`,
+  workshopHours: `${dayLabel}, ${opens.replace(':', '.')}–${closes.replace(':', '.')} ${timeZoneLabel}`,
 };
 
 export const navLinks = [
@@ -18,9 +20,9 @@ export const navLinks = [
 ];
 
 export function buildWhatsappUrl(message: string) {
-  return `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${siteConfig.whatsappNumber.slice(1)}?text=${encodeURIComponent(message)}`;
 }
 
 export const consultationWhatsappUrl = buildWhatsappUrl(
-  'Halo Andika Interior, saya ingin konsultasi dan menjadwalkan survei gratis untuk furnitur custom.'
+  `Halo ${siteConfig.name}, saya ingin konsultasi dan menjadwalkan survei gratis untuk furnitur custom.`
 );

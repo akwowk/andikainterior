@@ -1,28 +1,20 @@
 
 import { Check } from 'lucide-react';
-import { buildWhatsappUrl } from '@/lib/siteConfig';
+import { buildWhatsappUrl, siteConfig } from '@/lib/siteConfig';
 
 const packages = [
   {
-    name: 'Lemari dan Rak per Meter Lari',
-    description:
-      'Kisaran per meter lari untuk lemari atau rak custom. Ukuran dan material menentukan penawaran akhir.',
-    minPrice: 'Rp 1.200.000',
-    maxPrice: 'Rp 2.500.000',
+    ...siteConfig.offers.wardrobe,
     benefits: [
       'Survei dan konsultasi desain gratis',
       'Gratis engsel slow motion',
       'Pemasangan di lokasi',
-      'Gratis ongkir area Tegal, Brebes, Pemalang, dan sekitarnya',
+      `Gratis ongkir area ${siteConfig.serviceArea}`,
     ],
     highlighted: false,
   },
   {
-    name: 'Paket Kitchen Set Minimalis',
-    description:
-      'Solusi dapur lengkap dengan top table dan lemari atas-bawah yang dirancang untuk ruang Anda.',
-    minPrice: 'Rp 8.500.000',
-    maxPrice: 'Rp 15.000.000',
+    ...siteConfig.offers.kitchen,
     benefits: [
       'Gratis engsel slow motion dan rel laci',
       'Gratis ongkir dan pemasangan',
@@ -32,11 +24,7 @@ const packages = [
     highlighted: true,
   },
   {
-    name: 'Paket Full Furnished Studio',
-    description:
-      'Satu paket lengkap untuk apartemen atau studio, dari dapur hingga ruang tidur.',
-    minPrice: 'Rp 25.000.000',
-    maxPrice: 'Rp 50.000.000',
+    ...siteConfig.offers.studio,
     benefits: [
       'Kitchen set, lemari, dan meja TV',
       'Desain interior lengkap',
@@ -186,7 +174,7 @@ export default function Pricing() {
               {/* Tombol WhatsApp */}
               <a
                 href={buildWhatsappUrl(
-                  `Halo Andika Interior, saya tertarik dengan ${pkg.name}.`
+                  `Halo ${siteConfig.name}, saya tertarik dengan ${pkg.name}.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
