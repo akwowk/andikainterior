@@ -19,7 +19,10 @@ try {
       ssr: 'src/prerender.tsx',
       outDir: tempDir,
       copyPublicDir: false,
-      rollupOptions: { input: resolve('src/prerender.tsx') },
+      rollupOptions: {
+        input: resolve('src/prerender.tsx'),
+        output: { inlineDynamicImports: true },
+      },
     },
   });
   const renderer = resolve(tempDir, 'prerender.js');

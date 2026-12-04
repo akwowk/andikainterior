@@ -42,7 +42,7 @@ export default function Testimonials() {
               key={item.name}
               className="flex flex-col rounded-3xl border border-stone-200 bg-white p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
             >
-              <div className="flex gap-1 text-wood-500" aria-label="Rating 5 dari 5">
+              <div className="flex gap-1 text-wood-500" role="img" aria-label="Rating 5 dari 5">
                 {Array.from({ length: 5 }).map((_, index) => (
                   <Star key={index} className="h-4 w-4 fill-current" aria-hidden="true" />
                 ))}

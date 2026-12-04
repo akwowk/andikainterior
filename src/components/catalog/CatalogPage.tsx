@@ -1,11 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Loader2, MessageCircle } from 'lucide-react';
 import CatalogGrid from '@/components/catalog/CatalogGrid';
 import CatalogToolbar, { type CategoryFilter, type SortOrder } from '@/components/catalog/CatalogToolbar';
-import UploadModal from '@/components/catalog/UploadModal';
-import EditModal from '@/components/catalog/EditModal';
-import CategoryManageModal from '@/components/catalog/CategoryManageModal';
-import ImageZoomModal from '@/components/catalog/ImageZoomModal';
 import { useAuth } from '@/context/AuthContext';
 import { useCatalogItems } from '@/hooks/useCatalogItems';
 import {
@@ -15,6 +11,14 @@ import {
   type CategoryItem,
 } from '@/lib/catalog';
 import { buildWhatsappUrl, siteConfig } from '@/lib/siteConfig';
+
+const UploadModal = lazy(() => import('@/components/catalog/UploadModal'));
+
+const EditModal = lazy(() => import('@/components/catalog/EditModal'));
+
+const CategoryManageModal = lazy(() => import('@/components/catalog/CategoryManageModal'));
+
+const ImageZoomModal = lazy(() => import('@/components/catalog/ImageZoomModal'));
 
 function matchesQuery(item: CatalogItem, query: string) {
   if (!query) return true;
@@ -158,38 +162,40 @@ export default function CatalogPage({ initialItems }: { initialItems?: CatalogIt
         </div>
       </div>
 
-      {/* Upload Modal (Only for Admin) */}
-      {uploadOpen && isAdmin && (
-        <UploadModal
-          onClose={() => setUploadOpen(false)}
-          onCreated={addItem}
-          categories={categoryNames}
-        />
-      )}
+      <Suspense fallback={null}>
+        {/* Upload Modal (Only for Admin) */}
+        {uploadOpen && isAdmin && (
+          <UploadModal
+            onClose={() => setUploadOpen(false)}
+            onCreated={addItem}
+            categories={categoryNames}
+          />
+        )}
 
-      {/* Edit Modal (Only for Admin) */}
-      {editingItem && isAdmin && (
-        <EditModal
-          item={editingItem}
-          onClose={() => setEditingItem(null)}
-          onUpdated={(updated) => updateItem(updated)}
-          categories={categoryNames}
-        />
-      )}
+        {/* Edit Modal (Only for Admin) */}
+        {editingItem && isAdmin && (
+          <EditModal
+            item={editingItem}
+            onClose={() => setEditingItem(null)}
+            onUpdated={(updated) => updateItem(updated)}
+            categories={categoryNames}
+          />
+        )}
 
-      {/* Manage Categories Modal (Only for Admin) */}
-      {categoryManageOpen && isAdmin && (
-        <CategoryManageModal
-          categories={categories}
-          onClose={() => setCategoryManageOpen(false)}
-          onCategoriesChanged={handleCategoriesChanged}
-        />
-      )}
+        {/* Manage Categories Modal (Only for Admin) */}
+        {categoryManageOpen && isAdmin && (
+          <CategoryManageModal
+            categories={categories}
+            onClose={() => setCategoryManageOpen(false)}
+            onCategoriesChanged={handleCategoriesChanged}
+          />
+        )}
 
-      {/* Image Lightbox & Zoom Modal (Accessible to all users) */}
-      {zoomItem && (
-        <ImageZoomModal item={zoomItem} onClose={() => setZoomItem(null)} />
-      )}
+        {/* Image Lightbox & Zoom Modal (Accessible to all users) */}
+        {zoomItem && (
+          <ImageZoomModal item={zoomItem} onClose={() => setZoomItem(null)} />
+        )}
+      </Suspense>
 
       {/* Delete Confirmation Modal */}
       {deletingItem && (

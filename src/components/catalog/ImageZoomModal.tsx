@@ -11,7 +11,7 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { catalogImageAlt, downloadCatalogItemImage, type CatalogItem } from '@/lib/catalog';
-import { getMediumUrl, getOriginalUrl } from '@/lib/imageUrl';
+import { getMediumUrl, getOriginalUrl, getThumbnailUrl } from '@/lib/imageUrl';
 
 interface ImageZoomModalProps {
   item: CatalogItem;
@@ -19,7 +19,24 @@ interface ImageZoomModalProps {
 }
 
 export default function ImageZoomModal({ item, onClose }: ImageZoomModalProps) {
+  const [imageSrc, setImageSrc] = useState(() => getThumbnailUrl(item));
+  const detailSrc = getMediumUrl(item);
   const [scale, setScale] = useState(1);
+  const requestedSrc = scale > 1.5 ? getOriginalUrl(item) : detailSrc;
+
+  useEffect(() => {
+    if (!requestedSrc || requestedSrc === imageSrc) return;
+    const image = new Image();
+    let active = true;
+    image.src = requestedSrc;
+    void image.decode().then(() => {
+      if (active) setImageSrc(requestedSrc);
+    }).catch(() => {
+      // Keep the last visible image if the larger variant fails.
+    });
+    return () => { active = false; };
+  }, [imageSrc, requestedSrc]);
+
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
@@ -281,7 +298,7 @@ export default function ImageZoomModal({ item, onClose }: ImageZoomModalProps) {
           className="relative inline-block max-h-full max-w-full origin-center select-none"
         >
           <img
-            src={scale > 1.5 ? getOriginalUrl(item) : getMediumUrl(item)}
+            src={imageSrc}
             alt={catalogImageAlt(item)}
             draggable={false}
             decoding="async"

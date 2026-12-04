@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchCatalogItems, type CatalogItem } from '@/lib/catalog';
+import { CATALOG_PAGE_SIZE, fetchCatalogItems, type CatalogItem } from '@/lib/catalog';
 
 export type CatalogStatus = 'loading' | 'ready' | 'error';
 
@@ -25,10 +25,12 @@ export function useCatalogItems(initialItems?: CatalogItem[]) {
     }
   }, []);
 
+  // Fewer than a full page means the server already sent the entire catalog.
+  const needsInitialFetch = !initialItems || initialItems.length >= CATALOG_PAGE_SIZE;
   useEffect(() => {
-    void load();
+    if (needsInitialFetch) void load();
     return () => activeRequest.current?.abort();
-  }, [load]);
+  }, [load, needsInitialFetch]);
 
   const addItem = useCallback((item: CatalogItem) => {
     setItems((current) => [item, ...current.filter((entry) => entry.id !== item.id)]);

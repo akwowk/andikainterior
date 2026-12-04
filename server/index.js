@@ -547,6 +547,7 @@ function formatPublicCatalogItem(item) {
     imageUrl: thumb,
     thumbnailUrl: thumb,
     mediumUrl: item.medium_url || thumb,
+    originalDriveUrl: item.original_drive_url || fallbackUrl,
     originalWidth: item.original_width ? Number(item.original_width) : null,
     originalHeight: item.original_height ? Number(item.original_height) : null,
     createdAt: item.created_at,
@@ -559,7 +560,6 @@ app.get('/api/catalog', async (_req, res) => {
     const [rows] = await pool.query('SELECT * FROM furniture_catalog ORDER BY created_at DESC, id DESC');
     res.json(rows.map((item) => ({
       ...formatPublicCatalogItem(item),
-      originalDriveUrl: item.original_drive_url || normalizeDriveUrl(item.image_url),
       originalDriveFileId: item.original_drive_file_id || null,
       thumbnailR2Key: item.thumbnail_r2_key || null,
       mediumR2Key: item.medium_r2_key || null,
@@ -1262,7 +1262,7 @@ async function renderCatalog(res) {
     ]);
     const [rows] = await pool.execute(
       `SELECT id, title, category, description, image_url, thumbnail_url, medium_url,
-              original_width, original_height, created_at
+              original_drive_url, original_width, original_height, created_at
        FROM furniture_catalog
        ORDER BY created_at DESC, id DESC
        LIMIT ?`,
@@ -1300,7 +1300,15 @@ if (fs.existsSync(distDir)) {
     res.sendFile(path.join(distDir, req.params[0], 'index.html'));
   });
 
-  app.use('/assets', express.static(path.join(distDir, 'assets'), { index: false, redirect: false }));
+  app.use('/assets', express.static(path.join(distDir, 'assets'), {
+    index: false,
+    redirect: false,
+    setHeaders(res, filePath) {
+      if (/-[A-Za-z0-9_-]{8}\.(?:js|css)$/.test(path.basename(filePath))) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+    },
+  }));
   app.use('/images', express.static(path.join(distDir, 'images'), { index: false, redirect: false }));
   app.get(/^\/(robots\.txt|sitemap\.xml)$/, (req, res) => {
     res.sendFile(path.join(distDir, req.params[0]));

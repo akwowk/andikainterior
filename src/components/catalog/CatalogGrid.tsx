@@ -147,9 +147,10 @@ export default function CatalogGrid({
 
       <ul className="grid gap-4 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {visibleItems.map((item, index) => {
-          const isLcpCandidate = index < 3;
+          const isLcpCandidate = index === 0;
           const thumbUrl = getThumbnailUrl(item);
           const mediumUrl = getMediumUrl(item);
+          const hasCardThumbnail = /_card640\.webp$/.test(thumbUrl);
           const { originalWidth, originalHeight } = item;
           const hasDimensions = Boolean(originalWidth && originalHeight);
 
@@ -178,12 +179,15 @@ export default function CatalogGrid({
                 >
                   <img
                     src={thumbUrl}
-                    srcSet={`${thumbUrl} 300w, ${mediumUrl} 800w`}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    srcSet={!hasCardThumbnail && thumbUrl !== mediumUrl && originalWidth && originalWidth > 300
+                      ? `${thumbUrl} 300w, ${mediumUrl} ${Math.min(originalWidth, 800)}w`
+                      : undefined}
+                    sizes="(min-width: 1152px) 347px, (min-width: 1024px) calc((100vw - 112px) / 3), (min-width: 640px) calc((100vw - 72px) / 2), calc(100vw - 32px)"
                     alt={catalogImageAlt(item)}
                     width={hasDimensions ? originalWidth ?? undefined : undefined}
                     height={hasDimensions ? originalHeight ?? undefined : undefined}
                     loading={isLcpCandidate ? 'eager' : 'lazy'}
+                    {...(isLcpCandidate && { fetchpriority: 'high' })}
                     decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
@@ -239,7 +243,7 @@ export default function CatalogGrid({
                     <p className="mt-2 line-clamp-2 text-xs sm:text-sm leading-[1.5] text-stone-600 break-words">{item.description}</p>
                   )}
 
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 sm:pt-5 text-xs font-semibold text-stone-400">
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4 sm:pt-5 text-xs font-semibold text-stone-600">
                     <time dateTime={item.createdAt} className="shrink-0">{dateFormatter.format(new Date(item.createdAt))}</time>
 
                     <div className="flex items-center gap-2 shrink-0">

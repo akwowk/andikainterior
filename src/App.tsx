@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import type { CatalogItem } from '@/lib/catalog';
 import Navbar from '@/components/landing/Navbar';
 import Hero from '@/components/landing/Hero';
@@ -12,10 +12,12 @@ import FinalCta from '@/components/landing/FinalCta';
 import Footer from '@/components/landing/Footer';
 import CatalogPage from '@/components/catalog/CatalogPage';
 import LoginPage from '@/components/auth/LoginPage';
-import AdminDashboard from '@/components/admin/AdminDashboard';
-import CustomerDashboard from '@/components/customer/CustomerDashboard';
 import AboutPage from '@/components/landing/AboutPage';
 import ContactPage from '@/components/landing/ContactPage';
+
+const AdminDashboard = lazy(() => import('@/components/admin/AdminDashboard'));
+
+const CustomerDashboard = lazy(() => import('@/components/customer/CustomerDashboard'));
 
 function App({ pathname, initialCatalog }: { pathname: string; initialCatalog?: CatalogItem[] }) {
   const currentPath = pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
@@ -35,9 +37,9 @@ function App({ pathname, initialCatalog }: { pathname: string; initialCatalog?: 
       ) : route === 'login' ? (
         <LoginPage />
       ) : route === 'admin' ? (
-        <AdminDashboard />
+        <Suspense fallback={null}><AdminDashboard /></Suspense>
       ) : route === 'customer' ? (
-        <CustomerDashboard />
+        <Suspense fallback={null}><CustomerDashboard /></Suspense>
       ) : route === 'about' ? (
         <AboutPage />
       ) : route === 'contact' ? (
