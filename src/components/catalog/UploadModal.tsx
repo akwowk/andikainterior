@@ -6,13 +6,12 @@ import {
   CATALOG_TITLE_MAX_LENGTH,
   createCatalogItem,
   validateCatalogImage,
-  type CatalogCategory,
   type CatalogItem,
 } from '@/lib/catalog';
 
 interface UploadModalProps {
   onClose: () => void;
-  onCreated: (item: CatalogItem) => void;
+  onCreated: (items: CatalogItem[]) => void;
   categories?: string[];
 }
 
@@ -23,10 +22,13 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
   const activeCategories =
     categories && categories.length > 0 ? categories : (DEFAULT_CATALOG_CATEGORIES as unknown as string[]);
 
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [skipped, setSkipped] = useState(0);
+  const [progress, setProgress] = useState<string | null>(null);
+  const file = files[0];
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<CatalogCategory>(activeCategories[0] || 'Kitchen Set');
+  const [category, setCategory] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,44 +51,44 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose, submitting]);
 
-  function handleFileChange(selected: File | undefined) {
-    if (!selected) return;
-    const validationError = validateCatalogImage(selected);
-    if (validationError) {
-      setFile(null);
-      setError(validationError);
-      return;
-    }
-    setError(null);
-    setFile(selected);
+  function handleFileChange(selection: FileList | null) {
+    if (!selection?.length) return;
+    const sorted = Array.from(selection).sort((a, b) =>
+      (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, 'id', { numeric: true }),
+    );
+    const valid = sorted.filter((selected) => !validateCatalogImage(selected));
+    setFiles(valid);
+    setSkipped(sorted.length - valid.length);
+    setProgress(null);
+    setError(valid.length ? null : validateCatalogImage(sorted[0]));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const trimmedTitle = title.trim();
-    if (!file) {
-      setError('Pilih gambar terlebih dahulu.');
-      return;
-    }
-    if (!trimmedTitle) {
-      setError('Judul gambar wajib diisi.');
+    if (submitting || !files.length || !title.trim() || !category) {
+      setError('Pilih gambar dan kategori, lalu isi judul.');
       return;
     }
 
     setSubmitting(true);
     setError(null);
+    const created: CatalogItem[] = [];
+
     try {
-      const item = await createCatalogItem({
-        file,
-        title: trimmedTitle,
-        category,
-        description: description.trim(),
-      });
-      onCreated(item);
-      onClose();
+      for (const [index, selected] of files.entries()) {
+        setProgress(`Mengunggah ${index + 1}/${files.length} · ${selected.name}`);
+        const item = await createCatalogItem({ file: selected, title, category, description });
+        created.push(item);
+      }
+      setProgress(`${created.length} gambar tersimpan di katalog.`);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Terjadi kesalahan. Silakan coba lagi.');
+      const failedFile = files[created.length];
+      const message = submitError instanceof Error ? submitError.message : 'Terjadi kesalahan saat mengunggah.';
+      setError(`${failedFile.name}: ${message}`);
+      setProgress(`${created.length} dari ${files.length} gambar tersimpan. Sisa gambar masih dipilih.`);
     } finally {
+      if (created.length) onCreated(created);
+      setFiles(files.slice(created.length));
       setSubmitting(false);
     }
   }
@@ -107,7 +109,7 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
             <h2 id="upload-title" className="text-xl font-bold text-forest-900">
               Unggah Contoh Furnitur
             </h2>
-            <p className="mt-1 text-sm text-stone-600">Gambar akan langsung tampil di katalog.</p>
+            <p className="mt-1 text-sm text-stone-600">Setiap gambar akan tampil sebagai satu entri katalog.</p>
           </div>
           <button
             type="button"
@@ -131,7 +133,7 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
                   <span className="flex flex-col items-center gap-2 px-6 py-8 text-center">
                     <ImagePlus className="h-8 w-8 text-forest-600" aria-hidden="true" />
                     <span className="text-sm font-semibold text-forest-900">Pilih gambar dari perangkat Anda</span>
-                    <span className="text-xs text-stone-500">JPG, PNG, atau WebP, maksimal 5 MB</span>
+                    <span className="text-xs text-stone-500">JPG, PNG, atau WebP, maksimal 10 MB per gambar</span>
                   </span>
                 )}
               </span>
@@ -139,9 +141,29 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 className="sr-only"
-                onChange={(event) => handleFileChange(event.target.files?.[0])}
+                onChange={(event) => {
+                  handleFileChange(event.target.files);
+                  event.target.value = '';
+                }}
                 disabled={submitting}
               />
+            </label>
+
+            <label className="block">
+              <span className="mb-2 block text-sm font-semibold text-forest-900">Atau pilih folder gambar</span>
+              <input
+                type="file"
+                {...{ webkitdirectory: '' }}
+                className="block w-full text-sm text-stone-600"
+                onChange={(event) => {
+                  handleFileChange(event.target.files);
+                  event.target.value = '';
+                }}
+                disabled={submitting}
+              />
+              <span className="mt-2 block text-xs text-stone-500">
+                {files.length} gambar siap diunggah{skipped ? `; ${skipped} file dilewati karena format atau ukuran` : ''}.
+              </span>
             </label>
 
             <label className="block">
@@ -157,21 +179,23 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
               />
             </label>
 
-            <label className="block">
-              <span className="mb-2 block text-sm font-semibold text-forest-900">Kategori</span>
+            <div>
+              <label htmlFor="upload-category" className="mb-2 block text-sm font-semibold text-forest-900">Kategori</label>
               <select
+                id="upload-category"
                 value={category}
-                onChange={(event) => setCategory(event.target.value as CatalogCategory)}
+                onChange={(event) => setCategory(event.target.value)}
                 className={inputClass}
                 disabled={submitting}
               >
+                <option value="" disabled>Pilih kategori</option>
                 {activeCategories.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>
                 ))}
               </select>
-            </label>
+            </div>
 
             <label className="block">
               <span className="mb-2 flex items-center justify-between text-sm font-semibold text-forest-900">
@@ -188,6 +212,7 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
               />
             </label>
 
+            <p role="status" className="text-sm text-stone-600">{progress}</p>
             {error && (
               <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
                 {error}
@@ -202,11 +227,11 @@ export default function UploadModal({ onClose, onCreated, categories }: UploadMo
               disabled={submitting}
               className="rounded-full px-6 py-3 text-sm font-semibold text-forest-800 transition-colors hover:bg-stone-100 disabled:opacity-50"
             >
-              Batal
+              Tutup
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !files.length}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-forest-700 px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}

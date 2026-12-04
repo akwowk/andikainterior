@@ -28,7 +28,7 @@ function matchesQuery(item: CatalogItem, query: string) {
 
 export default function CatalogPage({ initialItems }: { initialItems?: CatalogItem[] }) {
   const { isAdmin } = useAuth();
-  const { items, status, reload, addItem, updateItem, removeItem } = useCatalogItems(initialItems);
+  const { items, status, reload, addItems, updateItem, removeItem } = useCatalogItems(initialItems);
 
   // Dynamic Categories state
   const [categories, setCategories] = useState<CategoryItem[]>([]);
@@ -167,7 +167,7 @@ export default function CatalogPage({ initialItems }: { initialItems?: CatalogIt
         {uploadOpen && isAdmin && (
           <UploadModal
             onClose={() => setUploadOpen(false)}
-            onCreated={addItem}
+            onCreated={addItems}
             categories={categoryNames}
           />
         )}

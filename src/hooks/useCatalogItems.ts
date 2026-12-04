@@ -32,8 +32,9 @@ export function useCatalogItems(initialItems?: CatalogItem[]) {
     return () => activeRequest.current?.abort();
   }, [load, needsInitialFetch]);
 
-  const addItem = useCallback((item: CatalogItem) => {
-    setItems((current) => [item, ...current.filter((entry) => entry.id !== item.id)]);
+  const addItems = useCallback((created: CatalogItem[]) => {
+    const ids = new Set(created.map((item) => item.id));
+    setItems((current) => [...created].reverse().concat(current.filter((entry) => !ids.has(entry.id))));
     void load();
   }, [load]);
 
@@ -47,5 +48,5 @@ export function useCatalogItems(initialItems?: CatalogItem[]) {
     void load();
   }, [load]);
 
-  return { items, status, reload: load, addItem, updateItem, removeItem };
+  return { items, status, reload: load, addItems, updateItem, removeItem };
 }

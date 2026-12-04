@@ -99,44 +99,21 @@ export function fetchCatalogItems(signal?: AbortSignal): Promise<CatalogItem[]> 
   return apiRequest<CatalogItem[]>('/catalog', { signal });
 }
 
-export async function createCatalogItem(input: NewCatalogItemInput): Promise<CatalogItem> {
-  const validationError = validateCatalogImage(input.file);
-  if (validationError) {
-    throw new Error(validationError);
-  }
+export async function createCatalogItem(
+  { file, title, category, description }: NewCatalogItemInput,
+): Promise<CatalogItem> {
+  const validationError = validateCatalogImage(file);
+  if (validationError) throw new Error(validationError);
 
-  // 1. Upload photo to Hybrid Storage (Google Drive Original + Cloudflare R2 WebP)
-  const formData = new FormData();
-  formData.append('file', input.file);
+  const body = new FormData();
+  body.append('file', file);
+  body.append('title', title.trim());
+  body.append('category', category);
+  body.append('description', description.trim());
 
-  const uploadRes = await apiRequest<HybridUploadResponse>('/upload/single', {
+  return apiRequest<CatalogItem>('/catalog/upload', {
     method: 'POST',
-    body: formData,
-  });
-
-  const imageUrl = uploadRes.thumbnail_url || uploadRes.url;
-
-  // 2. Insert item into MariaDB `furniture_catalog` table with full hybrid metadata
-  return await apiRequest<CatalogItem>('/catalog', {
-    method: 'POST',
-    body: JSON.stringify({
-      title: input.title.trim(),
-      category: input.category,
-      description: input.description.trim() || null,
-      imageUrl,
-      thumbnailUrl: uploadRes.thumbnail_url || imageUrl,
-      mediumUrl: uploadRes.medium_url || imageUrl,
-      originalDriveUrl: uploadRes.original_drive_url || imageUrl,
-      originalDriveFileId: uploadRes.original_drive_file_id || null,
-      thumbnailR2Key: uploadRes.thumbnail_r2_key || null,
-      mediumR2Key: uploadRes.medium_r2_key || null,
-      originalFilename: uploadRes.original_filename || input.file.name,
-      originalMimeType: uploadRes.original_mime_type || input.file.type,
-      originalSize: uploadRes.original_size || input.file.size,
-      originalWidth: uploadRes.original_width || null,
-      originalHeight: uploadRes.original_height || null,
-      processingStatus: uploadRes.processing_status || 'completed',
-    }),
+    body,
   });
 }
 

@@ -3,6 +3,7 @@ import cors from 'cors';
 import multer from 'multer';
 import path from 'node:path';
 import fs from 'node:fs';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
@@ -70,43 +71,78 @@ app.get('/api/health', async (req, res) => {
 });
 
 // --- AUTH & CUSTOMERS ---
+const adminSessionCookie = 'andika_admin_session';
+const adminSessionLifetime = 8 * 60 * 60 * 1000;
+
+function adminCookieOptions(req) {
+  return {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: req.secure || req.get('X-Forwarded-Proto') === 'https',
+    path: '/api',
+  };
+}
+
+function signAdminSession(payload, passwordHash) {
+  // Use the private account hash so sessions work across workers and expire on password changes.
+  return createHmac('sha256', passwordHash).update(`admin-upload:${payload}`).digest('hex');
+}
+
+async function authenticateUser(email, password) {
+  if (typeof email !== 'string' || typeof password !== 'string') return null;
+  const cleanEmail = email.trim().toLowerCase();
+  const [rows] = await pool.query(
+    'SELECT id, email, password, full_name, role, phone, address, created_at FROM users WHERE LOWER(email) = ?',
+    [cleanEmail]
+  );
+
+  if (!rows.length) return null;
+
+  const user = rows[0];
+  let isMatch = false;
+
+  // 1. Try bcrypt compare (secure hashed passwords)
+  try {
+    isMatch = await bcrypt.compare(password, user.password);
+  } catch {
+    isMatch = false;
+  }
+
+  // 2. Backward compatibility & auto-migration: if legacy plaintext matches, auto-hash and update
+  if (!isMatch && user.password === password) {
+    isMatch = true;
+    const hashedPassword = await bcrypt.hash(password, 10);
+    await pool.query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, user.id]);
+    user.password = hashedPassword;
+    console.log(`[Security] Upgraded legacy password for user ${user.email} to bcrypt hash.`);
+  }
+
+  return isMatch ? user : null;
+}
+
 app.post('/api/auth/login', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   try {
     const { email, password } = req.body;
     if (!email || !password) {
       return res.status(400).json({ error: 'Email dan password wajib diisi.' });
     }
 
-    const cleanEmail = email.trim().toLowerCase();
-    const [rows] = await pool.query(
-      'SELECT id, email, password, full_name, role, phone, address, created_at FROM users WHERE LOWER(email) = ?',
-      [cleanEmail]
-    );
+    const user = await authenticateUser(email, password);
 
-    if (rows.length === 0) {
+    if (!user) {
       return res.status(401).json({ error: 'Email atau password salah.' });
     }
 
-    const user = rows[0];
-    let isMatch = false;
-
-    // 1. Try bcrypt compare (secure hashed passwords)
-    try {
-      isMatch = await bcrypt.compare(password, user.password);
-    } catch {
-      isMatch = false;
-    }
-
-    // 2. Backward compatibility & auto-migration: if legacy plaintext matches, auto-hash and update
-    if (!isMatch && user.password === password) {
-      isMatch = true;
-      const hashedPassword = await bcrypt.hash(password, 10);
-      await pool.query('UPDATE users SET password = ? WHERE id = ?', [hashedPassword, user.id]);
-      console.log(`[Security] Upgraded legacy password for user ${user.email} to bcrypt hash.`);
-    }
-
-    if (!isMatch) {
-      return res.status(401).json({ error: 'Email atau password salah.' });
+    if (user.role === 'admin') {
+      const payload = `${user.id}.${Date.now() + adminSessionLifetime}`;
+      const signature = signAdminSession(payload, user.password);
+      res.cookie(adminSessionCookie, `${payload}.${signature}`, {
+        ...adminCookieOptions(req),
+        maxAge: adminSessionLifetime,
+      });
+    } else {
+      res.clearCookie(adminSessionCookie, adminCookieOptions(req));
     }
 
     // Exclude password from response payload
@@ -116,6 +152,12 @@ app.post('/api/auth/login', async (req, res) => {
     console.error('Login error:', err);
     res.status(500).json({ error: 'Terjadi kesalahan pada database.' });
   }
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.clearCookie(adminSessionCookie, adminCookieOptions(req));
+  res.sendStatus(204);
 });
 
 app.get('/api/auth/customers', async (req, res) => {
@@ -574,88 +616,92 @@ app.get('/api/catalog', async (_req, res) => {
   }
 });
 
+async function insertCatalogItem(input, db = pool) {
+  const {
+    title,
+    category,
+    description,
+    imageUrl,
+    thumbnailUrl,
+    mediumUrl,
+    originalDriveUrl,
+    originalDriveFileId,
+    thumbnailR2Key,
+    mediumR2Key,
+    originalFilename,
+    originalMimeType,
+    originalSize,
+    originalWidth,
+    originalHeight,
+    processingStatus = 'completed',
+  } = input;
+
+  const finalThumb = thumbnailUrl || imageUrl;
+  const finalMedium = mediumUrl || finalThumb;
+  const finalOriginal = originalDriveUrl || finalThumb;
+
+  const [result] = await db.query(
+    `INSERT INTO furniture_catalog
+     (title, category, description, image_url,
+      original_drive_file_id, original_drive_url,
+      thumbnail_r2_key, thumbnail_url,
+      medium_r2_key, medium_url,
+      original_filename, original_mime_type,
+      original_size, original_width, original_height,
+      processing_status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      title.trim(),
+      category,
+      description?.trim() || null,
+      finalThumb,
+      originalDriveFileId || null,
+      finalOriginal,
+      thumbnailR2Key || null,
+      finalThumb,
+      mediumR2Key || null,
+      finalMedium,
+      originalFilename || null,
+      originalMimeType || null,
+      originalSize ? Number(originalSize) : null,
+      originalWidth ? Number(originalWidth) : null,
+      originalHeight ? Number(originalHeight) : null,
+      processingStatus,
+    ]
+  );
+
+  const [rows] = await db.query('SELECT * FROM furniture_catalog WHERE id = ?', [result.insertId]);
+  const item = rows[0];
+  const fallbackUrl = normalizeDriveUrl(item.image_url);
+  const thumb = item.thumbnail_url || fallbackUrl;
+
+  return {
+    id: String(item.id),
+    title: item.title,
+    category: item.category,
+    description: item.description,
+    imageUrl: thumb,
+    thumbnailUrl: thumb,
+    mediumUrl: item.medium_url || thumb,
+    originalDriveUrl: item.original_drive_url || fallbackUrl,
+    originalDriveFileId: item.original_drive_file_id || null,
+    thumbnailR2Key: item.thumbnail_r2_key || null,
+    mediumR2Key: item.medium_r2_key || null,
+    originalFilename: item.original_filename || null,
+    originalWidth: item.original_width || null,
+    originalHeight: item.original_height || null,
+    processingStatus: item.processing_status,
+    createdAt: item.created_at,
+  };
+}
+
 app.post('/api/catalog', async (req, res) => {
   try {
-    const {
-      title,
-      category,
-      description,
-      imageUrl,
-      thumbnailUrl,
-      mediumUrl,
-      originalDriveUrl,
-      originalDriveFileId,
-      thumbnailR2Key,
-      mediumR2Key,
-      originalFilename,
-      originalMimeType,
-      originalSize,
-      originalWidth,
-      originalHeight,
-      processingStatus = 'completed',
-    } = req.body;
-
-    const finalThumb = thumbnailUrl || imageUrl;
-    const finalMedium = mediumUrl || finalThumb;
-    const finalOriginal = originalDriveUrl || finalThumb;
-
-    if (!title || !finalThumb) {
+    const { title, thumbnailUrl, imageUrl } = req.body;
+    if (!title || !(thumbnailUrl || imageUrl)) {
       return res.status(400).json({ error: 'Judul dan gambar wajib diisi.' });
     }
-
-    const [result] = await pool.query(
-      `INSERT INTO furniture_catalog
-       (title, category, description, image_url,
-        original_drive_file_id, original_drive_url,
-        thumbnail_r2_key, thumbnail_url,
-        medium_r2_key, medium_url,
-        original_filename, original_mime_type,
-        original_size, original_width, original_height,
-        processing_status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        title.trim(),
-        category,
-        description?.trim() || null,
-        finalThumb,
-        originalDriveFileId || null,
-        finalOriginal,
-        thumbnailR2Key || null,
-        finalThumb,
-        mediumR2Key || null,
-        finalMedium,
-        originalFilename || null,
-        originalMimeType || null,
-        originalSize ? Number(originalSize) : null,
-        originalWidth ? Number(originalWidth) : null,
-        originalHeight ? Number(originalHeight) : null,
-        processingStatus,
-      ]
-    );
-
-    const [rows] = await pool.query('SELECT * FROM furniture_catalog WHERE id = ?', [result.insertId]);
-    const item = rows[0];
-    const fallbackUrl = normalizeDriveUrl(item.image_url);
-    const thumb = item.thumbnail_url || fallbackUrl;
-
-    res.status(201).json({
-      id: String(item.id),
-      title: item.title,
-      category: item.category,
-      description: item.description,
-      imageUrl: thumb,
-      thumbnailUrl: thumb,
-      mediumUrl: item.medium_url || thumb,
-      originalDriveUrl: item.original_drive_url || fallbackUrl,
-      originalDriveFileId: item.original_drive_file_id || null,
-      thumbnailR2Key: item.thumbnail_r2_key || null,
-      mediumR2Key: item.medium_r2_key || null,
-      originalFilename: item.original_filename || null,
-      originalWidth: item.original_width || null,
-      originalHeight: item.original_height || null,
-      processingStatus: item.processing_status,
-      createdAt: item.created_at,
-    });
+    res.status(201).json(await insertCatalogItem(req.body));
   } catch (err) {
     console.error('Create catalog error:', err);
     res.status(500).json({ error: 'Gagal menambahkan item katalog.' });
@@ -1247,6 +1293,72 @@ app.post('/api/upload/single', upload.single('file'), async (req, res) => {
     res.status(500).json({ error: 'Gagal mengunggah gambar: ' + err.message });
   }
 });
+
+async function verifyCatalogAdmin(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  const cookie = req.get('Cookie')?.split(';').map((part) => part.trim())
+    .find((part) => part.startsWith(`${adminSessionCookie}=`));
+  const session = cookie?.slice(adminSessionCookie.length + 1).match(/^(\d{1,10})\.(\d{13})\.([a-f0-9]{64})$/);
+  const unauthorized = () => res.status(401).json({ error: 'Sesi admin tidak aktif. Silakan login kembali.' });
+  if (!session || Number(session[2]) <= Date.now()) return unauthorized();
+
+  try {
+    const [, id, expires, signature] = session;
+    const [[user]] = await pool.execute('SELECT role, password FROM users WHERE id = ?', [id]);
+    if (user?.role !== 'admin') return unauthorized();
+    const expected = signAdminSession(`${id}.${expires}`, user.password);
+    if (!timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex'))) return unauthorized();
+    next();
+  } catch (err) {
+    next(err);
+  }
+}
+
+app.post('/api/catalog/upload', verifyCatalogAdmin, upload.single('file'), async (req, res) => {
+  const { title, category, description } = req.body ?? {};
+  if (!req.file || typeof title !== 'string' || !title.trim() || title.length > 120
+    || typeof category !== 'string' || !category.trim() || category.length > 100
+    || (description !== undefined && (typeof description !== 'string' || description.length > 500))) {
+    return res.status(400).json({ error: 'Periksa gambar, judul, kategori, dan deskripsi.' });
+  }
+
+  try {
+    const image = await uploadHybridImage(req.file);
+    const db = await pool.getConnection();
+    try {
+      await db.beginTransaction();
+      const item = await insertCatalogItem({
+        title,
+        category: category.trim(),
+        description,
+        thumbnailUrl: image.thumbnail_url || image.url,
+        mediumUrl: image.medium_url,
+        originalDriveUrl: image.original_drive_url,
+        originalDriveFileId: image.original_drive_file_id,
+        thumbnailR2Key: image.thumbnail_r2_key,
+        mediumR2Key: image.medium_r2_key,
+        originalFilename: image.original_filename,
+        originalMimeType: image.original_mime_type,
+        originalSize: image.original_size,
+        originalWidth: image.original_width,
+        originalHeight: image.original_height,
+        processingStatus: image.processing_status,
+      }, db);
+      await db.commit();
+      return res.status(201).json(item);
+    } catch (err) {
+      await db.rollback();
+      throw err;
+    } finally {
+      db.release();
+    }
+  } catch (err) {
+    console.error('Verified catalog upload error:', err);
+    return res.status(500).json({ error: 'Gagal menyimpan gambar ke katalog.' });
+  }
+});
+
+app.get(['/kategori', '/kategori/'], (_req, res) => res.redirect(302, '/katalog/'));
 
 // Keep unmatched API requests out of the frontend.
 app.use('/api', (_req, res) => {

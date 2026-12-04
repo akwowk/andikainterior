@@ -46,7 +46,11 @@ export async function loginUser(emailInput: string, passwordInput: string): Prom
 }
 
 export async function logoutUser(): Promise<void> {
-  setStoredActiveProfile(null);
+  try {
+    await apiRequest('/auth/logout', { method: 'POST' });
+  } finally {
+    setStoredActiveProfile(null);
+  }
 }
 
 export async function getActiveProfile(): Promise<UserProfile | null> {

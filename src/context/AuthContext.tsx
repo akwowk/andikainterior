@@ -48,8 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     try {
       await logoutUser();
-      setUser(null);
     } finally {
+      setUser(null);
       setIsLoading(false);
     }
   }
